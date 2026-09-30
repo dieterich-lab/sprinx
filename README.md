@@ -1,6 +1,7 @@
 # sprinx
 
-[![CI](https://github.com/dieterich-lab/sprinx/actions/workflows/ci.yaml/badge.svg)](https://github.com/dieterich-lab/sprinx/actions/workflows/ci.yaml)
+[![Build](https://github.com/dieterich-lab/sprinx/actions/workflows/ci.yaml/badge.svg)](https://github.com/dieterich-lab/sprinx/actions/workflows/ci.yaml)
+[![Cite](https://img.shields.io/badge/cite-this%20repository-blue)](CITATION.cff)
 
 Sprinzl numbering is the standard positional scheme for describing tRNA
 structure across species. sprinx assigns Sprinzl coordinates to tRNA
