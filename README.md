@@ -214,6 +214,10 @@ sequences the test suite and the examples above use (the CM databases
 themselves are under `src/sprinx/data/`, since they ship as package data);
 see "Layout" below.
 
+The sequences in `canonical.fa`, `D_armless.fa` and `T_armless.fa`, and the
+`mtdbD` identifiers in `curation_metadata.tsv`, come from tRNAdb: Schmidt et
+al. Nucleic Acids Res. 2026. doi:10.1093/nar/gkag1130
+
 ### Sources of the Covariance Models
 
 sprinx builds no covariance models of its own. The bundled ones come from
