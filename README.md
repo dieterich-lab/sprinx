@@ -22,6 +22,10 @@ Sprinx can be run on its own or as a step of
 [QutRNA2](https://github.com/dieterich-lab/QutRNA2). Two scripts draw the
 result as 2D structures and convert it to QutRNA2's format.
 
+Intron-containing tRNAs are untested, and Sprinx is likely to fail on them.
+All known limitations are listed in
+[doc/method.md](doc/method.md#limitations).
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -243,8 +247,9 @@ Nucleic Acids Res. 2026. [doi:10.1093/nar/gkag1130](https://doi.org/10.1093/nar/
 
 ## Further reading
 
-- [doc/method.md](doc/method.md): each step of both schemes, the labelling of
-  short loops, the stem corrections, and the limitations.
+- [doc/method.md](doc/method.md): each step of both schemes, the labelling
+  conventions for short and long loops, the stem corrections, and the
+  limitations.
 - [doc/development.md](doc/development.md): the repository layout and the
   tests.
 

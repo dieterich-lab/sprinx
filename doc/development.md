@@ -53,3 +53,20 @@ The integration tests need `cmalign` on `PATH`. Most of them also read
 `env.example`) or exported in the shell; tests that need an unset variable are
 skipped. Both paths must be absolute: `conftest.py` stops the run with a
 `ValueError` on a relative one.
+
+## Test coverage
+
+- `euk`: the 531 eukaryotic GtRNAdb sequences in `data/cyto/` are all labelled.
+  The conserved-base test asserts the base at 11 positions that Biela et al.
+  2023 report as conserved, and logs a 12th
+  (`tests/data/conserved_positions.tsv`).
+- `arch` and `bact`: 99 GtRNAdb sequences each. The tests label each domain's
+  CM consensus sequences and two GtRNAdb sequences with isotype-numbered names.
+- `mito`: the curated sets in `data/mito/`. T-loop shortening is checked
+  against curated labels here only, since every cytosolic sequence in
+  `data/cyto/` has a 7-base T-loop.
+- D-loop numbering from 14, which happens when no G18-G19 is found, occurs in
+  15 of the 531 eukaryotic, 1 of the 99 archaeal and 2 of the 99 bacterial
+  sequences.
+- S. pombe `mt-tRNA-Cys-GCA-1-1` is the one curated sequence labelled from the
+  dot-bracket structure alone, through `sprinzl_map`.

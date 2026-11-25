@@ -75,18 +75,41 @@ Steps 1 and 2 are implemented in
 convention is described in the module docstring of
 [cyto.py](../src/sprinx/cyto.py).
 
-## Labelling short loops
+## Labelling conventions
 
-The CM can reserve more positions for a loop than the loop has bases. Some
-positions then stay empty. The bases kept are those that typically form
-tertiary contacts. They are labelled, and the other positions are emptied
-first.
+The CM can reserve more or fewer positions for a loop than the loop has
+bases. The rules below are the same for every clade.
 
-In the variable region these are typically 44, 45, 46 and 48: G26-A44,
-G10-C25-G45, C13-G22-G46, and the Levitt pair G15-C48 (Biela et al. 2023).
-Each contact is mediated by a modified base. Position 47 typically lacks such a
-contact and is emptied first. The D-loop is numbered outward from the
-conserved G18-G19 pair in the same way.
+### Loops shorter than their Sprinzl positions
+
+Bases that typically form tertiary interactions keep their positions. The
+other positions stay empty, in this order:
+
+- D-loop: 17, 20 and 16 first, then 19 and 18. The order follows the curated
+  human mt-tRNAs of Suzuki et al. 2020 and keeps the conserved G18-G19 of
+  Biela et al. 2023 longest.
+- T-loop: 53a and 60a first, then 60, 54, 59 and 55. The core 56 to 58 is
+  kept. 53a before 60a follows the human MT-TS2 reference. The rest is
+  convention.
+- Variable loop: 47 first. Positions 44, 45, 46 and 48 are kept: G26-A44,
+  G10-C25-G45, C13-G22-G46 and the Levitt pair G15-C48 (Biela et al. 2023).
+  Each interaction is mediated by a modified base. A loop that needs a second
+  position emptied is labelled as the CM aligned it.
+
+### Loops longer than their Sprinzl positions
+
+Extra bases take the standard insertion positions: 20a, 20b and then 17a in
+the D-loop, 53a and 60a in the T-loop. When these run out, Sprinx appends an
+uppercase letter to the last position used, as in 42A and 60A. 53a and 60a
+are numbered as T-loop insertions, after Suzuki et al. 2020 and QutRNA2's
+reference table. Kuhle et al. 2023 number the same bases as a sixth T-stem
+pair.
+
+### D-loop numbering
+
+The D-loop is numbered from the conserved G18-G19: a GG that starts at the
+4th, 5th or 6th loop base and has at most four bases after it. Without such a
+GG, numbering starts at 14.
 
 ## Stem register (`--wc`)
 
@@ -120,53 +143,31 @@ mt-tRNA-Ala T-stem, and every cytosolic label stays the same.
 
 ## Limitations
 
-- The `euk`, `arch` and `bact` schemes lack a curated label set. Their tests
-  use the GtRNAdb sequences in `data/cyto/`: 531 eukaryotic, 99 archaeal and
-  99 bacterial. All 531 eukaryotic sequences are labelled by the
-  conserved-base test. In it, the base is asserted at 11 positions reported
-  as conserved by Biela et al. 2023 and logged at a 12th
-  (`tests/data/conserved_positions.tsv`). For `arch` and `bact`, the tests
-  label each domain's CM consensus sequences and two GtRNAdb sequences with
-  isotype-numbered names. Cytosolic tRNAs are expected to be full length and
-  are better conserved.
-- The armless CMs (Ozerova et al. 2024) are mechanically truncated from
-  canonical CMs, not retrained on armless sequences. Highly divergent
-  armless mt-tRNAs can be misthreaded by them.
-- The default tier order, bacterial and then metazoan per amino acid, is a
-  heuristic. It is tested on metazoan and S. pombe mitochondrial tRNAs.
-- A missing arm is told apart from a misthreaded one by folding the arm span
-  with RNAfold. This check was validated on spans of 13 to 20 nt. Below about
-  13 nt, competing folds may differ little in energy. The lower bound on span
-  length (stem length + 3 nt) is fixed by the RNA backbone: a hairpin loop
-  needs at least 3 nt.
-- When exactly 3 stem-loops are found, the 2nd is taken as the anticodon arm
-  and the 3rd as the T-arm. A 3rd stem-loop that is a variable arm, with the
-  T-arm missing, is read the same way as a D-C-T cloverleaf that lacks a
-  variable arm. A warning is logged for this case.
-- A loop shorter than its positions empties them in a fixed order, set in
-  `common.py` for every sequence, whatever the clade:
-  - D-loop: 17, 20 and 16 first, then 19 and 18. The order follows the
-    curated human mt-tRNAs of Suzuki et al. 2020 and keeps the conserved 18
-    and 19 of Biela et al. 2023 longest.
-  - T-loop: the insertion codes 53a and 60a first, then 60, 54, 59 and 55.
-    The 56 to 58 core is kept. 53a before 60a follows the human MT-TS2
-    reference; the rest of the order is convention.
-  - Variable loop: 47. A variable loop that needs a second position emptied
-    is labelled as the CM aligned it.
-- A loop longer than its positions takes insertion codes: 20a, 20b and then
-  17a in the D-loop, 53a and 60a in the T-loop. 53a and 60a are read as
-  T-loop insertions, after Suzuki et al. 2020 and QutRNA2's reference table.
-  Kuhle et al. 2023 read the same bases as a sixth T-stem pair.
-- The D-loop is seated on its G18-G19: a GG starting at the 4th, 5th or 6th
-  loop base, with at most four bases after it. Otherwise positions are counted
-  from 14. This happens in 15 of the 531 eukaryotic, 1 of the 99 archaeal and
-  2 of the 99 bacterial sequences in `data/cyto/`.
-- Every cytosolic sequence in `data/cyto/` has a 7-base T-loop. T-loop
-  shortening is checked against curated labels for `mito` alone.
-- A sequence patched by RNAfold is labelled by the structure-only mapper
-  `sprinzl_map`. Its T-loop takes positions 54 to 60, without 53a or 60a, and
-  bulge closing and `--cca-tail` are skipped. Among the curated sequences, one
-  takes this path: S. pombe `mt-tRNA-Cys-GCA-1-1`.
+- Intron-containing tRNAs are untested, and Sprinx is likely to fail on them.
+- `mito` is tested on metazoan and S. pombe mitochondrial tRNAs. The default
+  CM order, bacterial and then metazoan per amino acid, is a heuristic. Other
+  clades need their own CMs (`--canonical-cm`, `--armless-cm-dir`).
+- `euk`, `arch` and `bact` have no curated set of Sprinzl labels. Their labels
+  are checked against bases conserved across GtRNAdb sequences, which are
+  full length and well conserved in cytosolic tRNAs. T-loop shortening is
+  tested on `mito` only ([test coverage](development.md#test-coverage)).
+- The armless CMs (Ozerova et al. 2024) are truncated canonical CMs, not
+  retrained on armless sequences. Highly divergent armless mt-tRNAs can be
+  misaligned by them.
+- A missing arm is told from a misaligned one by folding the arm span with
+  RNAfold. The check is validated on spans of 13 to 20 nt. Below about 13 nt,
+  competing folds may differ little in energy. A span shorter than stem
+  length + 3 nt cannot close a hairpin, since a hairpin loop needs at least
+  3 nt.
+- With exactly three hairpins, the second is taken as the anticodon arm and
+  the third as the T-arm. A variable arm next to a missing T-arm is then read
+  as a cloverleaf without a variable arm. A warning is logged.
+- Loops are numbered by the [labelling conventions](#labelling-conventions)
+  above, the same for every clade.
+- A sequence whose arm RNAfold refolded is labelled from the dot-bracket
+  structure alone, through `sprinzl_map`. Its T-loop takes positions 54 to 60
+  without 53a or 60a, and bulge closing and the `--cca-tail` check are
+  skipped.
 
 ## Why not just pick the best-scoring model?
 
