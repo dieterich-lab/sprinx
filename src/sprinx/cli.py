@@ -1,4 +1,4 @@
-"""cli.py - command-line entry point for sprinx
+"""cli.py - command-line entry point for Sprinx
 
 input:   a tRNA FASTA and a --scheme, plus optional CM overrides
 output:  one TSV row per position, written to --out
@@ -136,23 +136,24 @@ def main():
                         help="input FASTA; headers: 'id|aa|anticodon|taxon', 'anticodon=XXX' tag, "
                              "or GtRNAdb-style 'tRNA-{AA}-{anticodon}' name (e.g. mt-tRNA-Ala-TGC-1-1)")
     parser.add_argument("--canonical-cm", nargs="+", metavar="CM_OR_DIR",
-                        help="(--scheme mito only) one or more canonical CM sources, tried in "
-                             "order per sequence: a path to a single CM (e.g. TRNAinf-bact.cm, "
-                             "applies to every aa), or a directory of {label}_{AA}.cm files "
-                             "(e.g. Metazoan_P.cm) to select per-sequence by aa. the first "
-                             "source whose alignment anchors the anticodon unambiguously is "
-                             "used; earlier sources take priority (e.g. a bacterial CM first, "
-                             "then a metazoan per-AA directory, since a CM built for the wrong "
-                             "clade can fail to thread a divergent loop). default: sprinx's "
+                        help="(--scheme mito only) one or more canonical CM sources: a path "
+                             "to a single CM (e.g. TRNAinf-bact.cm, applies to every aa), or a "
+                             "directory of {label}_{AA}.cm files (e.g. Metazoan_P.cm) to select "
+                             "per-sequence by aa. every source is aligned, and among those "
+                             "that anchor the anticodon the one with the most base pairs over "
+                             "all stems is used. a tie goes to the source that matched the "
+                             "anticodon triplet in a single loop, then to the earlier source, "
+                             "which is also the fallback when none anchors (e.g. a bacterial "
+                             "CM first, then a metazoan per-AA directory). default: Sprinx's "
                              "bundled bacterial + metazoan per-AA CMs (covers metazoan "
                              "mitochondrial tRNAs; supply your own for a different clade)")
     parser.add_argument("--armless-cm-dir",
                         help="(--scheme mito only) directory (searched recursively) for "
-                             "armless_trn{AA}_wo_{d,t,d_and_t}.cm files. default: sprinx's "
+                             "armless_trn{AA}_wo_{d,t,d_and_t}.cm files. default: Sprinx's "
                              "bundled armless CM library (Ozerova et al. 2024)")
     parser.add_argument("--cyto-cm-db",
                         help="(--scheme euk/arch/bact only) path to that domain's pressed "
-                             "combined CM database, one CM per amino acid. default: sprinx's "
+                             "combined CM database, one CM per isotype. default: Sprinx's "
                              "bundled tRNAscan-SE per-isotype database for the given --scheme")
     parser.add_argument("--out", default="sprinzl_mapping.tsv",
                         help="output TSV path (default: sprinzl_mapping.tsv); includes a "

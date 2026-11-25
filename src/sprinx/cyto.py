@@ -39,7 +39,7 @@ ISOTYPE_MODEL_RE = re.compile(r"^[a-z]+-([A-Za-z]+\d*)$")
 
 def default_cm_db_path(domain):
     """bundled default --cyto-cm-db for a domain (euk/arch/bact): tRNAscan-SE's
-    combined per-isotype CM database, one CM per amino acid."""
+    combined per-isotype CM database, one CM per isotype."""
     # from lib/models of github.com/UCSC-LoweLab/tRNAscan-SE
     return package_data_path("cyto_cm", f"TRNAinf-{domain}-iso")
 

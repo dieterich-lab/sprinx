@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""convert_output_to_qutrna2-seq_to_sprinzl.py - sprinx TSV to QuTRNA2 format
+"""convert_output_to_qutrna2-seq_to_sprinzl.py - Sprinx TSV to QutRNA2 format
 
-input:   sprinx's sprinzl_mapping.tsv
+input:   Sprinx's sprinzl_mapping.tsv
 output:  sprinzl_mapping.seq_to_sprinzl.tsv, or --out
 usage:   python convert_output_to_qutrna2-seq_to_sprinzl.py sprinzl_mapping.tsv
 env:     none
@@ -9,7 +9,7 @@ notes:   one row per (Sprinzl label, tRNA id), giving that tRNA's 1-indexed
          sequence position for the label, or '-' where the label is absent
 
 The reference label set is the union of every distinct sprinzl_position across
-the whole input, in Sprinzl order. sprinx assigns labels per sequence (armless
+the whole input, in Sprinzl order. Sprinx assigns labels per sequence (armless
 replacement loops, RNAfold-patch overflow, insertion codes), leaving no fixed
 master list to work from ahead of time.
 """
@@ -54,7 +54,7 @@ def convert(in_path, out_path):
     with open(in_path, newline="") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             label = row["sprinzl_position"].strip()
-            if not label:            # unlabeled position (see sprinx's own
+            if not label:            # unlabeled position (see Sprinx's own
                 continue              # unlabeled-position warning); nothing to map
             seq_id = row["seq_id"]
             if seq_id not in by_id:
@@ -82,7 +82,7 @@ def convert(in_path, out_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                       formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("sprinzl_tsv", help="sprinx output TSV (sprinzl_mapping.tsv)")
+    parser.add_argument("sprinzl_tsv", help="Sprinx output TSV (sprinzl_mapping.tsv)")
     parser.add_argument("--out", default=None,
                         help="output path (default: <input>.seq_to_sprinzl.tsv)")
     args = parser.parse_args()

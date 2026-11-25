@@ -274,11 +274,11 @@ def classify_arm_loss(
                 # T-arm. an ordinary D-C-T cloverleaf with no variable arm,
                 # and a D-C-variable-arm shape with the T-arm actually
                 # missing, produce the same 3-stem-loop shape; there's no
-                # structural way to tell them apart (see README Limitations).
+                # structural way to tell them apart (see doc/method.md, Limitations).
                 logger.warning(
                     f"{header}: T-arm flagged absent with exactly 3 stem-loops found; "
                     "this call can't distinguish T-arm loss from an unmodeled "
-                    "variable arm - see README's 3-stem-loop limitation"
+                    "variable arm - see the 3-stem-loop limitation in doc/method.md"
                 )
         elif other_missing:
             result["call"] = f"T_OR_VAR_ARM_MISSING_slots={other_missing}"
@@ -796,7 +796,7 @@ def process_mito_record(args):
 # =============================================================================
 # arm-loss call string glossary
 # every processed sequence emits exactly one of these in the log (see
-# README.md's "Arm-loss call glossary" for the same list, user-facing).
+# README.md's "Outputs" for the same list, user-facing).
 #
 # CANONICAL_NO_ARM_LOSS: every stem-loop slot passes absent() (see classify_arm_loss).
 #
@@ -807,7 +807,7 @@ def process_mito_record(args):
 #   step 3.
 #
 # UPSTREAM_ARM_MISSING_offset=n: D-arm absent, detected via register shift
-#   (anticodon landed n slots downstream of expected). trusted directly, no
+#   (anticodon landed n slots upstream of expected). trusted directly, no
 #   threading-failure cross-check (see select_cm_and_align).
 #
 # UPSTREAM_ARM_MISSING_slot=n: D-arm absent with NO register shift (its own

@@ -10,7 +10,7 @@
 # conserved in cytosolic tRNA but not in mt-tRNA. Worth watching, not gating.
 #
 # 74-76 are absent as conserved tests
-# because sprinx tests do not label the CCA end.
+# because Sprinx tests do not label the CCA end.
 #
 # sprinzl_position	base	min_fraction	measured
 8	U	0.95	0.991

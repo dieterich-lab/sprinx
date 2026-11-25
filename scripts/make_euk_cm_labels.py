@@ -6,7 +6,7 @@ usage:   python scripts/make_euk_cm_labels.py seq_to_sprinzl.tsv \\
              data/cyto/euk_gtrnadb.fa tests/data/euk_gtrnadb_cm_labels.tsv
 env:     none here; producing the input table needs cmalign, see below
 notes:   the labels come from QutRNA2's covariance-model path, which predates
-         sprinx and is what euk users' published coordinates already are
+         Sprinx and is what euk users' published coordinates already are
 """
 import collections
 import csv
@@ -37,7 +37,7 @@ SPECIES = ("Homo_sapiens", "Mus_musculus", "Schizosaccharomyces_pombe")
 HEADER = """\
 # Sprinzl labels for the human, mouse and pombe sequences in
 # data/cyto/euk_gtrnadb.fa. QutRNA2's covariance-model path assigned them.
-# That path predates sprinx. Moving off it shifts coordinates that users hold.
+# That path predates Sprinx. Moving off it shifts coordinates that users hold.
 #
 # Written by scripts/make_euk_cm_labels.py - see its docstring to regenerate.
 #

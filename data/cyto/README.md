@@ -1,7 +1,7 @@
 # GtRNAdb source data
 
 Curated tRNA sequences fetched by `scripts/fetch_gtrnadb_seqs.py`, to
-complement sprinx's synthetic-consensus cyto test data. Re-running the
+complement Sprinx's synthetic-consensus cyto test data. Re-running the
 script reproduces these files from the same URLs.
 
 Sequences identical within a domain (common for multi-copy tRNA genes) are

@@ -510,7 +510,7 @@ def _load_conserved_positions():
 @pytest.fixture(scope="module")
 def euk_gtrnadb_labels():
     """name -> (base, sprinzl_position) per sequence position in 5'->3' order,
-    for the whole euk GtRNAdb set, with '' where sprinx assigned no label.
+    for the whole euk GtRNAdb set, with '' where Sprinx assigned no label.
     Labeling all 531 sequences takes about 12 seconds, shared across the
     conserved-base and CM-agreement tests. The full set is deliberate: the
     conserved-base fractions are measured over natural sequence diversity, and

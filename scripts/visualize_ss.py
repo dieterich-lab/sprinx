@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""visualize_ss.py - R2DT-rendered 2D diagrams for a sprinx TSV
+"""visualize_ss.py - R2DT-rendered 2D diagrams for a Sprinx TSV
 
 input:   a sprinzl_mapping.tsv from `sprinx --out ...`
 output:  a grid plot at --out, plus _CMonly and _RNAfoldOnly plots for any
@@ -10,8 +10,8 @@ notes:   standalone, outside the installable package, since R2DT is a heavy
          container that anything merely consuming the TSV has no use for
 
 Rows group back into per-record structures. No cmalign re-run is needed.
-Panels show sprinx's own structural call through R2DT's template-free
-stockholm mode. README.md's "Rendering 2D diagrams" covers the output files
+Panels show Sprinx's own structural call through R2DT's template-free
+stockholm mode. README.md's "Plots and QutRNA2 format" covers the output files
 and how this can disagree with R2DT's own template library.
 """
 
@@ -215,7 +215,7 @@ def _is_block_boundary(seq_idx, region):
 
 
 def _inject_sprinzl_labels(panel, sprinzl, region):
-    """replace R2DT's own sequence-position numbering with sprinx's Sprinzl
+    """replace R2DT's own sequence-position numbering with Sprinx's Sprinzl
     labels: shown at each SPRINZL_REGION block's start/end, every lettered
     insertion (17a, 20a, ...), and the anticodon (34/35/36) always. also
     colors the anticodon red and any present CCA-tail bases (74/75/76) gray.
@@ -414,9 +414,9 @@ def _convert_svg(svg_path, out_path, ext):
 
 
 def _records_from_tsv(tsv_path):
-    """group a sprinx TSV's per-position rows back into per-record dicts:
+    """group a Sprinx TSV's per-position rows back into per-record dicts:
     header, seq, ss, summary, sprinzl, region, cm_only_ss, rnafold_only_ss. a
-    record with no rows in the TSV at all (sprinx skipped it upstream) is
+    record with no rows in the TSV at all (Sprinx skipped it upstream) is
     simply absent here, matching the original in-process filtering on empty
     rows."""
     df = pd.read_csv(tsv_path, sep="\t", keep_default_na=False)
@@ -444,9 +444,9 @@ def _records_from_tsv(tsv_path):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="render R2DT 2D diagrams from a sprinx TSV output.")
+        description="render R2DT 2D diagrams from a Sprinx TSV output.")
     parser.add_argument("--tsv", required=True,
-                        help="sprinx TSV (sprinzl_mapping.tsv, from `sprinx --out ...`)")
+                        help="Sprinx TSV (sprinzl_mapping.tsv, from `sprinx --out ...`)")
     parser.add_argument("--out", required=True, metavar="SVG_OR_PNG_OR_PDF",
                         help="path for the R2DT-rendered 2D diagram, one panel per "
                              "sequence arranged in a grid; format is chosen by "

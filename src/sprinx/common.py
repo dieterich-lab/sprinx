@@ -7,7 +7,7 @@ env:     cmalign and cmstat on PATH
 notes:   forgi turns the consensus structure into stem/loop topology and the
          Sprinzl assignment runs on that. mito.py and cyto.py both call in
          here and neither keeps a copy. header parsing takes three forms,
-         listed under README's Header format section and implemented in
+         listed under README's Input section and implemented in
          header_to_anticodon
 """
 
