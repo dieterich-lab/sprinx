@@ -19,6 +19,9 @@ scripts/
   make_euk_cm_labels.py                         builds tests/data/euk_gtrnadb_cm_labels.tsv from QutRNA2 labels
 recipe/
   meta.yaml         conda recipe
+pyproject.toml      package metadata, pixi environment and tasks, ruff
+pixi.lock           locked pixi environment
+environment.yml     conda export of the viz environment, from `pixi run export-env`
 conftest.py         pytest setup, loads .env and SPRINX_* variables for the integration tests
 env.example         template for .env
 data/
