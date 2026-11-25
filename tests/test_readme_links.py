@@ -2,7 +2,7 @@
 
 input:   README.md, doc/*.md and the files linked from them
 output:  pytest results
-usage:   uv run pytest tests/test_readme_links.py
+usage:   pixi run test tests/test_readme_links.py
 env:     none; no subprocess calls and no network
 notes:   an anchored line must define the name in the link text. a range
          anchor such as #L12-L20 parses as its first line. the end is

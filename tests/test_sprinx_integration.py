@@ -3,10 +3,9 @@
 input:   tests/data/test_data_bundle.txt, data/mito/, data/cyto/, and the
          CM databases bundled under src/sprinx/data/
 output:  pytest results; a test skips when its requirement is missing
-usage:   SPRINX_CANONICAL_CM=data/mito/TRNAinf-euk.cm \\
-             pytest tests/test_sprinx_integration.py -v
-env:     cmalign in PATH, SPRINX_CANONICAL_CM, and SPRINX_ARMLESS_CM_DIR
-         for the rerouting tests
+usage:   pixi run test tests/test_sprinx_integration.py -v
+env:     pixi sets SPRINX_CANONICAL_CM and SPRINX_ARMLESS_CM_DIR and provides
+         cmalign; elsewhere set both variables and put cmalign on PATH
 notes:   single-seq cmalign differs from the multi-seq bundle proxy in
          test_sprinx_unit.py: no '.' in aligned_seq, different element
          spans, and finalize_structure length matching the RNA

@@ -4,8 +4,9 @@
 input:   a sprinzl_mapping.tsv from `sprinx --out ...`
 output:  a grid plot at --out, plus _CMonly and _RNAfoldOnly plots for any
          RNAfold-patched record
-usage:   python visualize_ss.py --tsv sprinzl_mapping.tsv --out plot.png
-env:     sprinx, cairosvg, and R2DT as r2dt.py on PATH or a container image
+usage:   pixi run -e viz python scripts/visualize_ss.py --tsv sprinzl_mapping.tsv --out plot.png
+env:     pixi viz or conda environment (Sprinx, cairosvg); R2DT as r2dt.py on
+         PATH or a container image
 notes:   standalone, outside the installable package, since R2DT is a heavy
          container that anything merely consuming the TSV has no use for
 

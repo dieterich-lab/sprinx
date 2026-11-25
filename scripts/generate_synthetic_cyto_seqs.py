@@ -3,8 +3,8 @@
 
 input:   the bundled isotype CM databases under src/sprinx/data/cyto_cm/
 output:  data/cyto/{euk,arch,bact}.fa, one record per amino acid
-usage:   python scripts/generate_synthetic_cyto_seqs.py
-env:     cmfetch, cmemit and cmalign on PATH
+usage:   pixi run python scripts/generate_synthetic_cyto_seqs.py
+env:     pixi or conda environment, which provides cmfetch, cmemit and cmalign
 notes:   cmfetch one CM per amino acid, cmemit -c for its consensus, then
          derive the anticodon by aligning the consensus back to its own CM
          and taking the middle 3nt of the middle stem-loop, which is the

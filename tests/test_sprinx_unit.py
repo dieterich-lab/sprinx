@@ -2,7 +2,7 @@
 
 input:   pre-computed cmalign alignments in data/test_data_bundle.txt
 output:  pytest results
-usage:   uv run --extra test pytest tests/test_sprinx_unit.py
+usage:   pixi run test tests/test_sprinx_unit.py
 env:     none; no subprocess calls, and Infernal is not required
 notes:   bundle entries are marked "==> name <==" and were produced with
          `cmalign --notrunc --nonbanded -g`. ViennaRNA is a hard import of

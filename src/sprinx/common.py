@@ -3,7 +3,7 @@
 input:   a cmalign alignment (aligned_seq + ss_cons) and the header anticodon
 output:  {sequence index: Sprinzl label}, plus the topology it was read from
 usage:   from sprinx.common import cmalign_one, sprinzl_map_from_alignment
-env:     cmalign and cmstat on PATH
+env:     pixi or conda environment, which provides cmalign and cmstat
 notes:   forgi turns the consensus structure into stem/loop topology and the
          Sprinzl assignment runs on that. mito.py and cyto.py both call in
          here and neither keeps a copy. header parsing takes three forms,

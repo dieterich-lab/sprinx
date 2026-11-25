@@ -3,7 +3,7 @@
 input:   a (header, seq) record and a combined per-isotype CM database
 output:  the alignment, passed to common.sprinzl_map_from_alignment
 usage:   from sprinx.cyto import process_cyto_record
-env:     cmfetch and cmalign on PATH
+env:     pixi or conda environment, which provides cmfetch and cmalign
 notes:   databases are tRNAscan-SE TRNAinf-{euk,arch,bact}-iso, checked into
          data/cyto/isotype_cm/. one CM per amino acid field: euk-Ala,
          euk-Leu, euk-SeC, euk-iMet. Leu and Ser isoacceptors share one CM
