@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**"]
+    branches: [main, "build/**", "feat/**", "fix/**"]
   pull_request:
     branches: [main]
 
@@ -12,25 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # the conserved-position test compares against alignments from this
-      # version of cmalign. pinned here rather than taken from apt
-      - uses: mamba-org/setup-micromamba@v2
+      # locked: fails when pixi.lock does not match pyproject.toml
+      - uses: prefix-dev/setup-pixi@v0.9.0
         with:
-          environment-name: infernal
-          create-args: infernal=1.1.5
-          condarc: |
-            channels:
-              - conda-forge
-              - bioconda
+          locked: true
 
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --extra test
+      - run: pixi run test
 
-      - name: pytest
-        shell: bash -el {0}
-        # the mito integration tests locate their CMs through these, and both
-        # point into the repo; without them those tests skip
-        env:
-          SPRINX_CANONICAL_CM: ${{ github.workspace }}/data/mito/TRNAinf-euk.cm
-          SPRINX_ARMLESS_CM_DIR: ${{ github.workspace }}/src/sprinx/data/mito_cm/armless
-        run: uv run pytest -q -ra
+      # environment.yml is committed for conda users
+      - name: environment.yml is current
+        run: |
+          pixi run export-env
+          git diff --exit-code environment.yml
