@@ -34,6 +34,39 @@ path = "src/sprinx/__init__.py"
 packages = ["src/sprinx"]
 artifacts = ["src/sprinx/data/**"]
 
+[tool.pixi.workspace]
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64", "osx-64", "osx-arm64"]
+
+# Python libraries come from PyPI: bioconda's forgi holds back Python and numpy
+[tool.pixi.dependencies]
+python = ">=3.10"
+# the conserved-position test expects 1.1.5 alignments
+infernal = "1.1.5.*"
+
+[tool.pixi.pypi-dependencies]
+sprinx = { path = ".", editable = true }
+
+[tool.pixi.feature.test.dependencies]
+pytest = "*"
+
+[tool.pixi.feature.dev.dependencies]
+ruff = "*"
+
+[tool.pixi.feature.viz.dependencies]
+cairosvg = "*"
+
+[tool.pixi.environments]
+default = { features = ["test", "dev"] }
+viz = { features = ["test", "dev", "viz"] }
+
+[tool.pixi.tasks]
+# mito integration tests skip without these
+test = "SPRINX_CANONICAL_CM=$PIXI_PROJECT_ROOT/data/mito/TRNAinf-euk.cm SPRINX_ARMLESS_CM_DIR=$PIXI_PROJECT_ROOT/src/sprinx/data/mito_cm/armless pytest -q -ra"
+lint = "ruff check src scripts tests"
+# for conda users
+export-env = "pixi workspace export conda-environment --environment viz --name sprinx environment.yml"
+
 [tool.ruff]
 line-length = 88
 

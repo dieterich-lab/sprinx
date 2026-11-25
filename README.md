@@ -39,26 +39,34 @@ All known limitations are listed in
 
 ## Quick start
 
-1. Install from a clone. `--extra viz` adds `cairosvg`. The plot script needs
-   it for PNG and PDF output.
-   ```bash
-   git clone https://github.com/dieterich-lab/sprinx
-   cd sprinx
-   uv sync --extra viz
-   source .venv/bin/activate
-   ```
-   With pip: `pip install -e ".[viz]"`. Activation puts `sprinx` and the
-   venv's `python` on `PATH`; `uv run <command>` can be used in its place.
-2. Label the bundled mitochondrial test set.
-   ```bash
-   sprinx --scheme mito --fasta data/mito/canonical.fa --out sprinzl_mapping.tsv
-   ```
-3. Optionally, draw the structures. R2DT is required for this step.
-   ```bash
-   python scripts/visualize_ss.py --tsv sprinzl_mapping.tsv --out cloverleaves.png
-   ```
+With [pixi](https://pixi.sh):
 
-A pinned commit can be installed straight from GitHub. This is how QutRNA2 installs it:
+```bash
+git clone https://github.com/dieterich-lab/sprinx
+cd sprinx
+pixi install
+pixi run sprinx --scheme mito --fasta data/mito/canonical.fa --out sprinzl_mapping.tsv
+```
+
+With conda, after the same `git clone` and `cd`:
+
+```bash
+conda env create -f environment.yml
+conda activate sprinx
+sprinx --scheme mito --fasta data/mito/canonical.fa --out sprinzl_mapping.tsv
+```
+
+Either way, Python, Infernal and Sprinx are installed together. To draw the
+structures, which needs R2DT:
+
+```bash
+pixi run -e viz python scripts/visualize_ss.py --tsv sprinzl_mapping.tsv --out cloverleaves.png
+```
+
+With conda, leave out `pixi run -e viz`.
+
+With pip alone, `cmalign` has to be on `PATH` already. QutRNA2 installs a
+pinned commit this way:
 
 ```bash
 pip install git+https://github.com/dieterich-lab/sprinx.git@<commit>
@@ -66,10 +74,8 @@ pip install git+https://github.com/dieterich-lab/sprinx.git@<commit>
 
 ## Requirements
 
-- Python 3.10 or newer.
-- `cmalign` from [Infernal](http://eddylab.org/infernal/) 1.1.4 or newer, on
-  `PATH`. It is available from bioconda, from system package managers, and
-  as source. ViennaRNA and forgi are installed from PyPI with Sprinx.
+- [pixi](https://pixi.sh) or conda. The environment provides Python 3.10 or
+  newer, Infernal 1.1.5 (`cmalign`), ViennaRNA and forgi.
 - [R2DT](https://r2dt.bio), for `scripts/visualize_ss.py` only: `r2dt.py` on
   `PATH`, or its container under docker, apptainer or singularity. Setup is
   described at [docs.r2dt.bio](https://docs.r2dt.bio).
