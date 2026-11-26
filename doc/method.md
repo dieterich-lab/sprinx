@@ -88,8 +88,8 @@ other positions stay empty, in this order:
 - D-loop: 17, 20 and 16 first, then 19 and 18. The order follows the curated
   human mt-tRNAs of Suzuki et al. 2020 and keeps the conserved G18-G19 of
   Biela et al. 2023 longest.
-- T-loop: 53a and 60a first, then 60, 54, 59 and 55. The core 56 to 58 is
-  kept. 53a before 60a follows the human MT-TS2 reference. The rest is
+- T-loop: 53A and 60A first, then 60, 54, 59 and 55. The core 56 to 58 is
+  kept. 53A before 60A follows the human MT-TS2 reference. The rest is
   convention.
 - Variable loop: 47 first. Positions 44, 45, 46 and 48 are kept: G26-A44,
   G10-C25-G45, C13-G22-G46 and the Levitt pair G15-C48 (Biela et al. 2023).
@@ -98,10 +98,11 @@ other positions stay empty, in this order:
 
 ### Loops longer than their Sprinzl positions
 
-Extra bases take the standard insertion positions: 20a, 20b and then 17a in
-the D-loop, 53a and 60a in the T-loop. When these run out, Sprinx appends an
-uppercase letter to the last position used, as in 42A and 60A. 53a and 60a
-are numbered as T-loop insertions, after Suzuki et al. 2020 and QutRNA2's
+Extra bases take the standard insertion positions: 20A, 20B and then 17A in
+the D-loop, 53A and 60A in the T-loop. When these run out, Sprinx appends the
+next uppercase letter to the last position used, as in 20C and 60B. Letters at
+one position run A, B, C in order. 53A and 60A are numbered as T-loop
+insertions, after Suzuki et al. 2020 and QutRNA2's
 reference table. Kuhle et al. 2023 number the same bases as a sixth T-stem
 pair.
 
@@ -166,7 +167,7 @@ mt-tRNA-Ala T-stem, and every cytosolic label stays the same.
   above, the same for every clade.
 - A sequence whose arm RNAfold refolded is labelled from the dot-bracket
   structure alone, through `sprinzl_map`. Its T-loop takes positions 54 to 60
-  without 53a or 60a, and bulge closing and the `--cca-tail` check are
+  without 53A or 60A, and bulge closing and the `--cca-tail` check are
   skipped.
 
 ## Why not just pick the best-scoring model?

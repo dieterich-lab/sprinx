@@ -61,8 +61,8 @@ for _p in range(1, 8):    SPRINZL_REGION[f"e2{_p}"] = "V_stem_3"
 for _p in range(49, 54):  SPRINZL_REGION[str(_p)] = "T_stem_5"
 for _p in range(54, 61):  SPRINZL_REGION[str(_p)] = "T_loop"
 # the only insertion code whose anchor belongs to another region. 53 is a stem
-# position; Suzuki reads 53a as a loop base. Every other code inherits.
-SPRINZL_REGION["53a"] = "T_loop"
+# position; Suzuki reads 53A as a loop base. Every other code inherits.
+SPRINZL_REGION["53A"] = "T_loop"
 for _p in range(61, 66):  SPRINZL_REGION[str(_p)] = "T_stem_3"
 for _p in range(66, 73):  SPRINZL_REGION[str(_p)] = "acceptor_3"
 for _p in range(73, 77):  SPRINZL_REGION[str(_p)] = "discriminator_CCA"
@@ -71,8 +71,8 @@ for _p in range(73, 77):  SPRINZL_REGION[str(_p)] = "discriminator_CCA"
 def sprinzl_region(label):
     """Structural region for a Sprinzl label. "" when unlabeled.
 
-    A suffixed label takes its anchor's region: 17a, 20a, 20b, 60a, 60A, e17A.
-    An explicit entry overrides that.
+    A suffixed label has its anchor's region: 17A, 20A, 20B, 60A, e17A.
+    A label listed in SPRINZL_REGION has the region listed there.
     """
     if not label:
         return ""
@@ -707,10 +707,9 @@ def assign_slots(labels, positions, slots):
     for pos, slot in zip(positions, slots):
         labels[pos] = slot
     if len(positions) > len(slots) and slots:
-        anchor = slots[-1]
-        for k, pos in enumerate(positions[len(slots):]):
-            letter = chr(ord("A") + k) if k < 26 else f"A{chr(ord('A') + k - 26)}"
-            labels[pos] = f"{anchor}{letter}"
+        counts = {}
+        for pos in positions[len(slots):]:
+            labels[pos] = _next_suffix(slots[-1], counts)
 
 
 def _assign_anticodon_loop(labels, seq, c_loop, anticodon):
@@ -769,7 +768,7 @@ def sprinzl_map(ss, seq, anticodon, missing_arm=None):
         assign_slots(labels, arms["linker_5"],  ["8", "9"])
         assign_slots(labels, arms["d_stem5"],   [str(i) for i in range(10, 14)])
         assign_slots(labels, arms["d_loop"],
-                     ["14", "15", "16", "17", "17a", "18", "19", "20", "20a", "20b", "21"])
+                     ["14", "15", "16", "17", "17A", "18", "19", "20", "20A", "20B", "21"])
         assign_slots(labels, arms["d_stem3"],   [str(i) for i in range(22, 26)])
         assign_slots(labels, arms["linker_dc"], ["26"])
     else:
@@ -778,7 +777,7 @@ def sprinzl_map(ss, seq, anticodon, missing_arm=None):
         # d_stem is absent (linker_dc and d_stem3 are both empty in that case).
         _d_arm_slots = [
             "8", "9", "10", "11", "12", "13",
-            "14", "15", "16", "17", "17a", "18", "19", "20", "20a", "20b", "21",
+            "14", "15", "16", "17", "17A", "18", "19", "20", "20A", "20B", "21",
             "22", "23", "24", "25", "26",
         ]
         assign_slots(labels, arms["linker_5"], _d_arm_slots)
@@ -868,23 +867,11 @@ def _fill_stem_bulges(labels, ss, strands):
 # fixed for that CM regardless of which sequence is aligned to it: literal '.'
 # is an insert column, anything else is a match column. sprinzl_map_from_alignment
 # reads that per-column status straight off cmalign's raw output and assigns
-# each block by walking its columns in 5'->3' order against two label pools:
-# a core pool (the block's plain Sprinzl numbers) advanced by every
-# match-state column, and an optional insertion pool (named codes like 17a)
-# drawn on by occupied insert-state columns.
-#
-# Worked example, D-loop core positions 14-21 with insertion pools
-# {"17": ["17a"], "20": ["20a", "20b"]}: four occupied match columns advance
-# the core pool to 14, 15, 16, 17 in turn, each getting that label. An
-# occupied insert column right after draws "17a" from 17's pool (the pool
-# key is whichever core label the pointer last advanced to - not a running
-# count of insertions seen so far). Two match-state deletions then advance
-# the core pool through 18 and 19 silently: the pool still moves, but a
-# deletion has no base to attach a label to. Two more occupied match columns
-# take 20 and 21; an insert column right after 20 draws "20a" (
-# the pointer has since moved past 20). Once both the core pool (8 slots)
-# and the current label's insertion pool are exhausted, any further occupied
-# column gets a generic letter suffix on the last label used (e.g. "21A").
+# each block by walking its columns in 5'->3' order against a core pool (the
+# block's plain Sprinzl numbers) advanced by every match-state column. An
+# occupied insert column takes the last core label plus the next letter: after
+# 17 it is "17A", after 20 "20A", then "20B". A match-state deletion advances
+# the pool without a base to label.
 #
 # This all stays in raw (unstripped) column space. parse_topology and
 # locate_anticodon_stem take the CM's own ss_cons dot-bracket collapse
@@ -894,21 +881,22 @@ def _fill_stem_bulges(labels, ss, strands):
 
 def _next_suffix(anchor, counts):
     """anchor + next unused letter (A, B, ..., Z, AA, ...); counts is shared
-    across a block's calls, keeping one anchor's overflow letters sequential."""
-    n = counts.get(anchor, 0)
-    counts[anchor] = n + 1
+    across a block's calls. One anchor's overflow letters then stay sequential.
+    A lettered anchor (slot 20A) continues after its own letter."""
+    base = anchor[:-1] if anchor[-1].isupper() else anchor
+    n = max(counts.get(base, 0), ord(anchor[-1]) - 64 if base != anchor else 0)
+    counts[base] = n + 1
     letter = chr(ord("A") + n) if n < 26 else f"A{chr(ord('A') + n - 26)}"
-    return f"{anchor}{letter}"
+    return f"{base}{letter}"
 
 
-def _iter_block_labels(cols, core_slots, is_match, is_occupied, insertion_pools,
+def _iter_block_labels(cols, core_slots, is_match, is_occupied,
                         suffix_counts, anchor=None):
     """yield (col, label) for every occupied column in cols, running the core-pool
-    / insertion-pool / overflow state machine described above.
+    / overflow state machine described above.
 
-    is_match(col) and is_occupied(col) classify each column; insertion_pools
-    is {core_label: [reserved_codes]}; suffix_counts accumulates overflow
-    letters per anchor label, keeping repeated calls for one block sequential.
+    is_match(col) and is_occupied(col) classify each column; suffix_counts
+    accumulates overflow letters per anchor label over the calls for one block.
 
     anchor seeds the running label with the preceding block's last one. an
     insert-state column at this block's 5' edge (reached before any core slot
@@ -916,7 +904,6 @@ def _iter_block_labels(cols, core_slots, is_match, is_occupied, insertion_pools,
     becomes 13A, off the last D-stem-5' position."""
     exhausted = object()
     core_iter = iter(core_slots)
-    pool_used = defaultdict(int)
     # current stays the last CORE label. consecutive overflows then read
     # 60A, 60B, 60C rather than compounding into 60A, 60AA, 60AAA.
     current, label = anchor, None
@@ -932,12 +919,7 @@ def _iter_block_labels(cols, core_slots, is_match, is_occupied, insertion_pools,
             else:
                 label = None
         elif occ and current is not None:
-            pool = insertion_pools.get(current, ())
-            used = pool_used[current]
-            if used < len(pool):
-                label, pool_used[current] = pool[used], used + 1
-            else:
-                label = _next_suffix(current, suffix_counts)
+            label = _next_suffix(current, suffix_counts)
         else:
             label = None
         if label is not None:
@@ -979,7 +961,7 @@ def _split_occupied(aligned_seq, cols, n_head, n_tail):
 
 
 def _assign_block(labels, cols, core_slots, ss_cons, aligned_seq, raw_to_final,
-                   insertion_pools=None, suffix_counts=None, anchor=None):
+                   suffix_counts=None, anchor=None):
     """write labels[raw_to_final[col]] for one Sprinzl block, per
     _iter_block_labels, reading match/insert state from ss_cons. returns the
     last label written, for the next block to anchor on (or anchor unchanged
@@ -988,7 +970,7 @@ def _assign_block(labels, cols, core_slots, ss_cons, aligned_seq, raw_to_final,
     last = anchor
     for col, label in _iter_block_labels(
             cols, core_slots, is_match, lambda col: _is_occupied(aligned_seq, col),
-            insertion_pools or {}, suffix_counts if suffix_counts is not None else {},
+            suffix_counts if suffix_counts is not None else {},
             anchor=anchor):
         labels[raw_to_final[col]] = label
         last = label
@@ -1069,18 +1051,18 @@ def _assign_anticodon_loop_block(labels, cols, ss_cons, aligned_seq, raw_to_fina
 # Order taken from Suzuki et al. 2020's curated human mt-tRNAs.
 D_LOOP_DROP_ORDER = ["17", "20", "16", "19", "18"]
 
-# extra D-loop bases fall at 20a/20b far more often than at 17a
-D_LOOP_INSERTION_ORDER = ["20a", "20b", "17a"]
+# extra D-loop bases fall at 20A/20B far more often than at 17A
+D_LOOP_INSERTION_ORDER = ["20A", "20B", "17A"]
 
 # T-arm insertion codes. Suzuki et al. 2020 read them as loop insertions.
 # Kuhle et al. 2023 read them as a sixth T-stem pair (PDB 7U2B, Suppl. Fig. 5c).
 # Suzuki is taken here, matching QutRNA2's reference table.
-T_LOOP_SLOTS = ["53a", "54", "55", "56", "57", "58", "59", "60", "60a"]
+T_LOOP_SLOTS = ["53A", "54", "55", "56", "57", "58", "59", "60", "60A"]
 
 # Insertion codes go first, then the ends inward, keeping the 56-58 core.
-# MT-TS2 orders 53a before 60a: at 8 bases the reference retains 60a. No
-# reference loop is under 6 bases. The tail is convention.
-T_LOOP_DROP_ORDER = ["53a", "60a", "60", "54", "59", "55"]
+# MT-TS2 orders 53A before 60A: at 8 bases the reference retains 60A.
+# Reference loops have 6 bases or more. The tail is convention.
+T_LOOP_DROP_ORDER = ["53A", "60A", "60", "54", "59", "55"]
 
 # 44, 45, 46 and 48 each hold a tertiary contact: G26-A44, G10-C25-G45,
 # C13-G22-G46 and the Levitt pair G15-C48 (Biela et al. 2023). 47 holds none and
@@ -1092,8 +1074,8 @@ SLOT_DROP_ORDER = {"d_loop": D_LOOP_DROP_ORDER, "t_loop": T_LOOP_DROP_ORDER,
                    "v_loop": V_LOOP_DROP_ORDER}
 
 # slots either side of the conserved 18-19 pair, filled outward from it
-D_LOOP_5P_SLOTS = ["14", "15", "16", "17", "17a"]
-D_LOOP_3P_SLOTS = ["20", "20a", "20b"]
+D_LOOP_5P_SLOTS = ["14", "15", "16", "17", "17A"]
+D_LOOP_3P_SLOTS = ["20", "20A", "20B"]
 
 
 def _d_loop_slots_from_gg(bases):
@@ -1112,7 +1094,7 @@ def _d_loop_slots_from_gg(bases):
         if after > len(D_LOOP_3P_SLOTS) + 1:
             return None
         # 21 closes the loop against the D-stem and holds the last base;
-        # 20/20a/20b fill the gap in front of it
+        # 20/20A/20B fill the gap in front of it
         tail = D_LOOP_3P_SLOTS[:after - 1] + ["21"] if after else []
         return D_LOOP_5P_SLOTS[:k] + ["18", "19"] + tail
     return None
@@ -1235,7 +1217,7 @@ def sprinzl_map_from_alignment(alignment, anticodon, missing_arm=None,
     block(acceptor_3, [str(i) for i in range(66, 73)])
     zip_block(trailer, ["73", "74", "75", "76"])
 
-    d_loop_pools = {"17": ["17a"], "20": ["20a", "20b"]}
+    d_loop_pools = {"17": ["17A"], "20": ["20A", "20B"]}
     if arms["d_stem5"]:
         block(arms["linker_5"], ["8", "9"])
         block(arms["d_stem5"], [str(i) for i in range(10, 14)])
@@ -1243,13 +1225,12 @@ def sprinzl_map_from_alignment(alignment, anticodon, missing_arm=None,
         block(arms["d_stem3"], [str(i) for i in range(22, 26)])
         block(arms["linker_dc"], ["26"])
     else:
-        # d-armless: the replacement loop occupies positions 8-26 in one run,
-        # with the same reserved D-loop insertion codes at the same anchors.
+        # d-armless: the replacement loop occupies positions 8-26 in one run.
         block(arms["linker_5"], [
             "8", "9", "10", "11", "12", "13",
             "14", "15", "16", "17", "18", "19", "20", "21",
             "22", "23", "24", "25", "26",
-        ], d_loop_pools)
+        ])
 
     block(arms["c_stem5"], [str(i) for i in range(27, 32)])
     if arms["c_loop"]:
@@ -1309,7 +1290,7 @@ def sprinzl_map_from_alignment(alignment, anticodon, missing_arm=None,
                                         suffix_counts, anchor=anchor)
         else:
             anchor = _assign_block(labels, cols, core_slots, ss_cons, aligned_seq,
-                                    raw_to_final, pools, suffix_counts, anchor=anchor)
+                                    raw_to_final, suffix_counts, anchor=anchor)
     return labels
 # --- stem register correction (--wc) ---
 

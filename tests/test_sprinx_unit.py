@@ -566,16 +566,24 @@ def test_t_loop_never_overflows_when_the_slot_list_can_hold_it():
     assert checked >= 30, f"only {checked} of {len(seqs)} sequences exercised"
 
 
+def test_overflow_letters_continue_after_the_anchor_letter():
+    """Each letter occurs once per position in a tRNA."""
+    labels = {}
+    common.assign_slots(labels, list(range(11)), list(common.T_LOOP_SLOTS))
+    assert [labels[i] for i in (8, 9, 10)] == ["60A", "60B", "60C"]
+    assert common._next_suffix("20A", {}) == "20B"
+
+
 def test_t_loop_slots_follow_the_suzuki_convention():
     """Pins the numbering convention. The convention is a choice.
 
     Suzuki et al. 2020 is used because QutRNA2's reference table derives from
-    it. Kuhle et al. 2023 read 53a and 60a as a sixth T-stem pair closing a
-    6 nt loop. Under that reading an 8-base loop takes 53a, 54-58 and 60a.
+    it. Kuhle et al. 2023 read 53A and 60A as a sixth T-stem pair closing a
+    6 nt loop. Under that reading an 8-base loop takes 53A, 54-58 and 60A.
 
     A different reference means editing these expectations."""
-    assert _t_loop_slots(9) == ["53a", "54", "55", "56", "57", "58", "59", "60", "60a"]
-    assert _t_loop_slots(8) == ["54", "55", "56", "57", "58", "59", "60", "60a"]
+    assert _t_loop_slots(9) == ["53A", "54", "55", "56", "57", "58", "59", "60", "60A"]
+    assert _t_loop_slots(8) == ["54", "55", "56", "57", "58", "59", "60", "60A"]
     assert _t_loop_slots(7) == ["54", "55", "56", "57", "58", "59", "60"]
     assert _t_loop_slots(6) == ["54", "55", "56", "57", "58", "59"]
 

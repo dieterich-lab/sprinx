@@ -59,11 +59,6 @@ def convert(in_path, out_path):
             seq_id = row["seq_id"]
             if seq_id not in by_id:
                 order.append(seq_id)
-            # qutrna2 convention: 17A/20A/20B, not 17a/20a/20b; variable-arm
-            # 'e' labels (e11, e21, ...) keep their lowercase 'e', the standard
-            # convention for them, untouched by this historical-code uppercasing.
-            if not label.startswith(("e", "E")):
-                label = label.upper()
             by_id[seq_id][label] = int(row["seq_index"]) + 1   # 1-indexed seq_pos
             labels.add(label)
 

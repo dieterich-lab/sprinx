@@ -184,7 +184,7 @@ One TSV row is written per nucleotide:
 | `seq_id` | FASTA header |
 | `seq_index` | position in the input sequence, from 0 |
 | `nucleotide` | base at that position |
-| `sprinzl_position` | Sprinzl label, e.g. `34`, `17a`, `60A` |
+| `sprinzl_position` | Sprinzl label, e.g. `34`, `17A`, `60B` |
 | `region` | structural region, e.g. `D_loop`, `T_stem_5`, `discriminator_CCA` |
 | `cm_used` | the CM name used for the final alignment |
 | `rerouted` | whether the sequence was rerouted to an armless CM |
@@ -263,8 +263,7 @@ pixi run plot sprinzl_mapping.tsv rnafold_patch.png --plot-rnafold-patch --ncols
   any tRNA of the input, in Sprinzl order.
 - `seq_pos` is the 1-based sequence position, or `-` for a label absent from
   that tRNA.
-- Labels are upper-cased to QutRNA2's convention (`17a` becomes `17A`), except
-  the variable-arm `e` labels.
+- Labels are the `sprinzl_position` values of the Sprinx output.
 - `id` is the FASTA header, unchanged.
 
 ```bash
