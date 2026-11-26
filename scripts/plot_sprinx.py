@@ -56,6 +56,10 @@ COLUMNS = {"seq_id", "seq_index", "nucleotide", "structure", "region",
 WEIGHTS = ["3", "0.97", "0.9", "0.75", "4", "0.97", "0.9", "0.75", "0.5", "0.1"]
 GLYPH = re.compile(r'<text x="([-\d.]+)" y="([-\d.]+)"[^>]*>\s*<tspan[^>]*>([^<]*)')
 PANEL_IN, HEADER_IN, LEGEND_IN = 4, 1.1, 0.6  # inches
+# overlap limits in spacings: circles of radius 0.4 touch at 0.8. Relaxation
+# keeps unpaired bases CLEARANCE beyond them
+OVERLAP = {"base": 0.75, "line": 0.45}
+CLEARANCE = 0.1
 MARGIN = 40  # R2R units around the bases, for Sprinzl labels
 
 def model_name(cm, names, unknown):
@@ -100,11 +104,80 @@ def spacing(xy):
     return statistics.median(math.dist(p, q) for p, q in pairwise(xy))
 
 
-def crowding(xy):
-    """Number of pairs of non-adjacent bases closer than 0.75 spacings."""
-    # circles of radius 0.4 spacings touch at 0.8
+def segment_gap(point, a, b):
+    """(distance, nearest point) from point to the segment a-b."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy or 1)
+    t = max(0.0, min(1.0, t))
+    near = (a[0] + t * dx, a[1] + t * dy)
+    return math.dist(point, near), near
+
+
+def neighbours(xy, k, ss):
+    """(kind, gap, nearest point) of base k against each base and each line.
+    Bases within one position of k are skipped, and so are the lines that end
+    at k. The lines are the backbone and the pairs of ss."""
+    for j, other in enumerate(xy):
+        if abs(j - k) > 1:
+            yield "base", math.dist(xy[k], other), other
+    for a, b in [(i, i + 1) for i in range(len(xy) - 1)] + pairs(ss):
+        if k not in (a, b):
+            gap, near = segment_gap(xy[k], xy[a], xy[b])
+            yield "line", gap, near
+
+
+def crowding(xy, ss):
+    """Number of overlaps. A base overlaps a base or a line closer than its
+    OVERLAP limit, and two overlapping bases count once from each side."""
     u = spacing(xy)
-    return sum(math.dist(p, q) < 0.75 * u for i, p in enumerate(xy) for q in xy[i + 2:])
+    return sum(gap < OVERLAP[kind] * u for k in range(len(xy))
+               for kind, gap, _ in neighbours(xy, k, ss))
+
+
+def relax(xy, ss, rounds=200):
+    """Positions with the unpaired bases of ss pushed CLEARANCE beyond their
+    overlap limits. Paired bases stay where R2R put them. The stems keep
+    their shape."""
+    u = spacing(xy)
+    fixed = {i for pair in pairs(ss) for i in pair}
+    xy = [list(point) for point in xy]
+    for _ in range(rounds):
+        moves = {}
+        for k in (k for k in range(len(xy)) if k not in fixed):
+            dx = dy = 0.0
+            for kind, gap, (px, py) in neighbours(xy, k, ss):
+                limit = (OVERLAP[kind] + CLEARANCE) * u
+                if gap < limit:
+                    push = (limit - gap) / (gap or 1e-6)
+                    dx += (xy[k][0] - px) * push
+                    dy += (xy[k][1] - py) * push
+            moves[k] = (dx, dy)
+        for k, (dx, dy) in moves.items():
+            xy[k][0] += 0.3 * dx  # damped: the pushes settle
+            xy[k][1] += 0.3 * dy
+    return [tuple(point) for point in xy]
+
+
+def place_free_ends(xy, ss, minimum=4):
+    """Positions with each free end of at least minimum bases, before the
+    first paired base or after the last, laid on a ray from it that points
+    away from the centre of the paired span."""
+    paired = [i for pair in pairs(ss) for i in pair]
+    if not paired:
+        return xy
+    first, last = min(paired), max(paired)
+    span = xy[first:last + 1]
+    cx = sum(x for x, _ in span) / len(span)
+    cy = sum(y for _, y in span) / len(span)
+    u, out = spacing(xy), list(xy)
+    for anchor, run in ((first, range(first - 1, -1, -1)),
+                        (last, range(last + 1, len(xy)))):
+        ax, ay = xy[anchor]
+        length = math.hypot(ax - cx, ay - cy) or 1
+        for step, k in enumerate(run if len(run) >= minimum else (), 1):
+            out[k] = (ax + (ax - cx) * step * u / length,
+                      ay + (ay - cy) * step * u / length)
+    return out
 
 
 def trim(p, q, gap):
@@ -155,7 +228,8 @@ def layout(seq, ss, reg, work):
     """(x, y) of every base with the acceptor on top, or None if R2R fails or
     the record lacks an acceptor stem. Each arm is turned to its angle in
     ARM_ANGLE; R2R's default junction layout is used when that overlaps bases
-    or fails."""
+    or fails. A layout that still overlaps is relaxed, then its free 3' end is
+    placed on a ray, and the least crowded of the three is kept."""
     inner = dict(pairs(ss))
     acc = max((i for i in inner if reg[i] == "acceptor_5"), default=None)
     if acc is None:
@@ -172,11 +246,15 @@ def layout(seq, ss, reg, work):
         xy = run_r2r(work, seq, ss, extra)
         if xy is None:
             continue
-        crowd = crowding(xy)
+        crowd = crowding(xy, ss)
         if best is None or crowd < best_crowd:
             best, best_crowd = xy, crowd
         if not best_crowd:
             break
+    if best and best_crowd:
+        candidates = [best, relax(best, ss)]
+        candidates.append(place_free_ends(candidates[1], ss))
+        best = min(candidates, key=lambda xy: crowding(xy, ss))
     return best
 
 

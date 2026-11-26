@@ -26,13 +26,47 @@ def test_pairs_ignores_an_unmatched_closing_bracket():
     assert plot.pairs(")(") == []
 
 
-def test_crowding_counts_non_adjacent_close_points():
-    chain = [(0, 0), (1, 0), (2, 0), (3, 0), (0.1, 0.1)]
-    assert plot.crowding(chain) == 1  # points 0 and 4; point 1 is 0.9 away
+def test_crowding_is_positive_for_a_base_over_a_backbone_line():
+    apart = [(0, 0), (2, 0), (4, 0), (2, 2)]
+    over = [(0, 0), (2, 0), (4, 0), (1, 0.2)]
+    assert plot.crowding(apart, "....") == 0
+    assert plot.crowding(over, "....") > 0
+
+
+def test_crowding_counts_a_base_over_a_pair_line():
+    # the line from base 0 to base 3 passes through base 1
+    xy = [(0, 0), (5, 0.2), (5, 8), (10, 0)]
+    assert plot.crowding(xy, "(..)") - plot.crowding(xy, "....") == 1
 
 
 def test_crowding_is_zero_for_a_straight_chain():
-    assert plot.crowding([(i, 0) for i in range(6)]) == 0
+    assert plot.crowding([(i, 0) for i in range(6)], "." * 6) == 0
+
+
+def test_place_free_ends_lays_a_3_prime_end_on_a_ray_away_from_the_rest():
+    xy = [(0, 0), (1, 0), (2, 0), (3, 0), (1, 1), (0, 1), (-1, 1), (-2, 1)]
+    out = plot.place_free_ends(xy, "(..)....")
+    assert out[:4] == xy[:4]
+    # the paired span is centred on (1.5, 0): the ray runs along +x
+    for k, (x, y) in enumerate(out[4:], start=4):
+        assert x == pytest.approx(k) and y == pytest.approx(0)
+    assert plot.place_free_ends(xy[:7], "(..)...") == xy[:7]
+
+
+def test_place_free_ends_lays_a_5_prime_end_on_a_ray_away_from_the_rest():
+    xy = [(-2, 1), (-1, 1), (0, 1), (1, 1), (0, 0), (1, 0), (2, 0), (3, 0)]
+    out = plot.place_free_ends(xy, "....(..)")
+    assert out[4:] == xy[4:]
+    for k, (x, y) in enumerate(out[:4]):
+        assert x == pytest.approx(k - 4) and y == pytest.approx(0)
+
+
+def test_relax_moves_an_unpaired_base_off_a_line_and_keeps_paired_bases():
+    xy = [(0, 0), (1, 0), (2, 0), (3, 0), (0.5, 0.1)]
+    relaxed = plot.relax(xy, ".....")
+    assert plot.crowding(relaxed, ".....") < plot.crowding(xy, ".....")
+    paired = plot.relax(xy, "(...)")
+    assert paired[0] == xy[0] and paired[4] == xy[4]
 
 
 def test_parse_marks_symbol_and_record_filter():
