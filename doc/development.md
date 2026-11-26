@@ -39,7 +39,8 @@ output/             example run artifacts (TSVs, PNGs), untracked
 ```
 
 `scripts/plot_sprinx.py` is kept outside the installable package, since it
-needs R2R and matplotlib.
+needs R2R and matplotlib. `pixi run readme-figures` regenerates the README
+figures in `doc/img/` from `data/mito/readme_example.fa`.
 
 ## Tests
 

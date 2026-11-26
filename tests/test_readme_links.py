@@ -38,12 +38,13 @@ def problems(readme):
         if target.startswith(("http://", "https://")) or not target:
             continue
         path = readme.parent / target
-        lines = path.read_text().splitlines() if path.is_file() else None
-        if lines is None:
+        if not path.is_file():
             found.append(f"{target}: not here")
-        elif lineno is None:
             continue
-        elif lineno > len(lines):
+        if lineno is None:  # also keeps image files from being read as text
+            continue
+        lines = path.read_text().splitlines()
+        if lineno > len(lines):
             found.append(f"{target}#L{lineno}: past the end, file has {len(lines)}")
         elif not re.match(rf"\s*(?:(?:def|class)\s+)?{re.escape(name)}\b\s*[(:=]",
                           lines[lineno - 1]):

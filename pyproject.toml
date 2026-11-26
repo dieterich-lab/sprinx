@@ -63,6 +63,12 @@ r2r = "*"
 
 [tool.pixi.feature.viz.tasks]
 plot = "python scripts/plot_sprinx.py"
+# the figures in README.md, from data/mito/readme_example.fa
+readme-figures = """
+sprinx --scheme mito --fasta data/mito/readme_example.fa --out output/readme_example.tsv -p 1 &&
+python scripts/plot_sprinx.py output/readme_example.tsv doc/img/example_cloverleaves.png --ncols 3 &&
+python scripts/plot_sprinx.py output/readme_example.tsv doc/img/example_rnafold_patch.png --plot-rnafold-patch --ncols 3
+"""
 
 [tool.pixi.environments]
 default = { features = ["test", "dev"] }

@@ -4,11 +4,11 @@ input:   a sprinzl_mapping.tsv written by `sprinx --out ...`
 output:  one PNG, SVG or PDF with one panel per tRNA
 usage:   pixi run -e viz plot sprinzl_mapping.tsv plot.png --mark 34 --mark 37
 env:     pixi viz environment, or conda with r2r and matplotlib installed
-notes:   --mark POS[=SYMBOL] rings a base and can replace its letter. A RECORD@
-         prefix limits it to headers containing RECORD. --plot-rnafold-patch
-         draws each RNAfold-patched record three times. --model-names TSV
-         (columns model, name) names covariance models that have no
-         display-name rule in the script. The organism comes from the taxon field of an
+notes:   --mark POS[=SYMBOL][:COLOUR] outlines a base, can replace its letter
+         and takes a matplotlib colour. A RECORD@ prefix limits it to headers
+         containing RECORD. --plot-rnafold-patch draws each patched record
+         three times. --model-names TSV (columns model, name) names models
+         without a display-name rule. The organism is the taxon field of an
          id|aa|anticodon|taxon header
 """
 import argparse
@@ -26,6 +26,7 @@ import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import pandas as pd
 from Bio.Data.IUPACData import protein_letters_1to3 as AA
+from matplotlib.colors import is_color_like
 
 from sprinx.common import header_to_aa, header_to_anticodon, header_to_taxon
 
@@ -185,8 +186,8 @@ def points_per_unit(ax):
 
 
 def draw_structure(ax, rec, xy, marks_here):
-    """Backbone, base pairs and one circle per base; marked bases are ringed in
-    their colour and can show a symbol in place of the letter."""
+    """Backbone, base pairs and one circle per base. A marked base has an
+    outline in its colour and can show a symbol in place of the letter."""
     seq, lab, u = rec["seq"], rec["lab"], spacing(xy)
     r = 0.4 * u
     size = r * points_per_unit(ax)
@@ -399,12 +400,18 @@ def figure(recs, coords, marks, names, args):
 
 def parse_marks(tokens):
     """[(record substring, Sprinzl label, symbol or None, colour)] from
-    [RECORD@]POS[=SYMBOL] arguments."""
+    [RECORD@]POS[=SYMBOL][:COLOUR] arguments. A mark without a colour takes
+    the next palette colour. Exits with a message for an unknown colour."""
     marks = []
     for n, token in enumerate(tokens):
+        # the record is split off first: a header can hold ":"
         who, _, rest = token.rpartition("@")
-        pos, _, symbol = rest.partition("=")
-        marks.append((who, pos, symbol or None, PALETTE[n % len(PALETTE)]))
+        spec, _, colour = rest.partition(":")
+        pos, _, symbol = spec.partition("=")
+        if colour and not is_color_like(colour):
+            sys.exit(f"--mark {token}: {colour!r} is not a matplotlib colour")
+        marks.append((who, pos, symbol or None,
+                      colour or PALETTE[n % len(PALETTE)]))
     return marks
 
 
@@ -414,8 +421,9 @@ def main():
     ap.add_argument("tsv", help="Sprinx output TSV")
     ap.add_argument("out", help="figure file: .png, .svg or .pdf")
     ap.add_argument("--mark", action="append", default=[],
-                    metavar="[RECORD@]POS[=SYMBOL]",
-                    help="ring a Sprinzl position; repeat for several")
+                    metavar="[RECORD@]POS[=SYMBOL][:COLOUR]",
+                    help="outline a Sprinzl position, for example "
+                    "Phe@37=X:tab:red; repeat for several")
     ap.add_argument("--plot-rnafold-patch", action="store_true",
                     help="plot only RNAfold-patched records: final, model "
                     "alone, RNAfold alone")

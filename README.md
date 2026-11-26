@@ -19,8 +19,8 @@ position in three steps:
 3. A Sprinzl label is assigned to every nucleotide and written to a TSV.
 
 Sprinx can be run on its own or as a step of
-[QutRNA2](https://github.com/dieterich-lab/QutRNA2). Two scripts draw the
-result as 2D structures and convert it to QutRNA2's format.
+[QutRNA2](https://github.com/dieterich-lab/QutRNA2). The repo contains two additional scripts:
+one to draw the results as 2D structures and another to convert it to QutRNA2's format.
 
 Intron-containing tRNAs are untested, and Sprinx is likely to fail on them.
 All known limitations are listed in
@@ -39,19 +39,15 @@ All known limitations are listed in
 
 ## Quick start
 
-Sprinx has two steps. Annotation writes a TSV of Sprinzl labels. Plotting
-draws that TSV as cloverleaves. Pick pixi or conda once, then follow its
-column of the table for each step.
+Annotation writes a TSV of Sprinzl labels. Plotting draws that TSV as
+cloverleaves. Annotation is tested on Linux x86-64. Plotting is supported on
+Linux x86-64 only ([Requirements](#requirements)).
 
-| step | pixi | conda |
-|---|---|---|
-| annotate | `pixi run sprinx ...` | `sprinx ...` in the `sprinx` environment |
-| plot | `pixi run plot ...` | `python scripts/plot_sprinx.py ...` after `conda install -c bioconda r2r matplotlib` |
+The commands below use `data/mito/readme_example.fa`. The file holds five
+mitochondrial tRNAs: one for each arm-loss case and one that RNAfold
+patches.
 
-Annotation is tested on Linux x86-64, and the pixi lock also solves for
-macOS. Plotting runs on Linux x86-64 only. See [Requirements](#requirements).
-
-### 1. Annotate
+### Annotate
 
 With [pixi](https://pixi.sh):
 
@@ -59,7 +55,7 @@ With [pixi](https://pixi.sh):
 git clone https://github.com/dieterich-lab/sprinx
 cd sprinx
 pixi install
-pixi run sprinx --scheme mito --fasta data/mito/canonical.fa --out sprinzl_mapping.tsv
+pixi run sprinx --scheme mito --fasta data/mito/readme_example.fa --out sprinzl_mapping.tsv
 ```
 
 With conda, after the same `git clone` and `cd`:
@@ -67,48 +63,49 @@ With conda, after the same `git clone` and `cd`:
 ```bash
 conda env create -f environment.yml
 conda activate sprinx
-sprinx --scheme mito --fasta data/mito/canonical.fa --out sprinzl_mapping.tsv
+sprinx --scheme mito --fasta data/mito/readme_example.fa --out sprinzl_mapping.tsv
 ```
 
-Python, Infernal and Sprinx are installed together.
+Either route installs Python, Infernal and Sprinx together.
 
-### 2. Plot
+### Plot
 
-With pixi, which installs R2R and matplotlib into a second environment on
-first use:
+Pixi installs R2R and matplotlib into a second environment on the first
+`pixi run plot`:
 
 ```bash
-pixi run plot sprinzl_mapping.tsv cloverleaves.png --mark 34 --mark 37
+pixi run plot sprinzl_mapping.tsv cloverleaves.png --ncols 3
 ```
 
-With conda:
+With conda, R2R and matplotlib are installed once:
 
 ```bash
 conda install -c bioconda r2r matplotlib
-python scripts/plot_sprinx.py sprinzl_mapping.tsv cloverleaves.png --mark 34 --mark 37
+python scripts/plot_sprinx.py sprinzl_mapping.tsv cloverleaves.png --ncols 3
 ```
 
-### With pip
+### Install with pip
 
-With pip alone, `cmalign` has to be on `PATH` already. QutRNA2 installs a
-pinned commit this way:
+`cmalign` must already be on `PATH`. QutRNA2 installs a pinned commit this
+way:
 
 ```bash
 pip install git+https://github.com/dieterich-lab/sprinx.git@<commit>
 ```
 
+The Annotate and Plot commands write this figure:
+
+![Cloverleaves of five mitochondrial tRNAs with Sprinzl labels](doc/img/example_cloverleaves.png)
+
 ## Requirements
 
-| | annotate | plot |
-|---|---|---|
-| tools | [pixi](https://pixi.sh) or conda | the same, plus [R2R](https://bioconda.github.io/recipes/r2r/README.html) and matplotlib |
-| provides | Python 3.10 or newer, Infernal 1.1.5 (`cmalign`), ViennaRNA, forgi | `scripts/plot_sprinx.py` only |
-| Linux x86-64 | tested | tested with pixi |
-| macOS | the pixi lock solves for Intel and Apple silicon | not supported |
-
-R2R is a bioconda package. Bioconda has no R2R build for Apple silicon. On
-Intel macOS the build does not solve in pixi. The pixi `viz` environment is
-therefore limited to Linux x86-64.
+- [pixi](https://pixi.sh) or conda. The environment provides Python 3.10 or
+  newer, Infernal 1.1.5 (`cmalign`), ViennaRNA and forgi. It is tested on
+  Linux x86-64. The pixi lock also solves for Intel and Apple silicon macOS.
+- [R2R](https://bioconda.github.io/recipes/r2r/README.html) and matplotlib,
+  for `scripts/plot_sprinx.py` only. R2R is a bioconda package. Bioconda has
+  no build for Apple silicon, and the Intel macOS build does not solve in
+  pixi. The pixi `viz` environment is therefore Linux x86-64 only.
 
 ## Input
 
@@ -225,29 +222,39 @@ logged at DEBUG level.
 
 ## Plots and QutRNA2 format
 
-`scripts/plot_sprinx.py` draws one cloverleaf per sequence, laid out by R2R,
-and joins them into one file. The output type is set by the extension of the
-second argument: `.svg`, `.png` or `.pdf`. The script is kept apart from the
-package. R2R is needed for plots alone, and a consumer of the TSV, QutRNA2
-among them, runs without it.
+`scripts/plot_sprinx.py` draws one cloverleaf per sequence into a single file.
+R2R computes the base coordinates. The format follows the extension of the
+second argument: `.svg`, `.png` or `.pdf`. The script is outside the package.
+A consumer of the TSV, such as QutRNA2, does not need R2R.
+
+- The structures are those of Sprinx, including rerouting and RNAfold
+  patches.
+- Each arm is drawn at a fixed angle. R2R's default junction layout replaces
+  it for a record whose fixed layout overlaps bases or fails.
+- `--mark [RECORD@]POS[=SYMBOL][:COLOUR]` outlines a Sprinzl position.
+  `SYMBOL` replaces the letter and can be any character, such as a Greek
+  letter. `COLOUR` is a matplotlib colour, as a name or a hex code. A mark
+  without a colour takes the next colour of a built-in palette. A `RECORD@`
+  prefix restricts the mark to headers that contain `RECORD`. The flag can be
+  repeated. In `--mark 34:tab:red --mark Phe@37=X:#D55E00`, position 34 is
+  outlined in red in every record. Position 37 is outlined in orange and drawn
+  as `X` in records whose header contains `Phe`.
+- `--ncols N` sets the number of panels per row. The default is 4.
+- `--plot-rnafold-patch` draws the RNAfold-patched sequences only. Each is
+  drawn three times: with the final structure, with the structure from the
+  covariance model alone (`cm_only_structure`), and with the structure from
+  RNAfold on the whole sequence (`rnafold_only_structure`).
+- `--model-names names.tsv` supplies display names for covariance models
+  without a rule in the script. The file has two tab-separated columns,
+  `model` and `name`.
+
+The patch comparison below is made from the TSV of the Quick start:
 
 ```bash
-pixi run plot sprinzl_mapping.tsv cloverleaves.png --mark 34 --mark 37
+pixi run plot sprinzl_mapping.tsv rnafold_patch.png --plot-rnafold-patch --ncols 3
 ```
 
-- The structure drawn is Sprinx's, with rerouting and patches included.
-- Arms are drawn at fixed angles. R2R's default junction layout is used for a
-  record whose fixed layout overlaps bases or fails.
-- `--mark POS[=SYMBOL]` rings a Sprinzl position and can replace its letter.
-  `SYMBOL` is any character, for example a pasted Greek letter. A `RECORD@`
-  prefix limits a mark to records whose header contains `RECORD`. Repeat the
-  flag for several marks.
-- `--plot-rnafold-patch` draws only the sequences that RNAfold patched, each
-  three times: the final structure, the structure from the covariance model
-  alone (`cm_only_structure`), and the whole sequence folded by RNAfold
-  (`rnafold_only_structure`).
-- `--model-names names.tsv` names covariance models that the script has no
-  rule for. The file has two tab-separated columns, `model` and `name`.
+![One RNAfold-patched tRNA drawn three ways](doc/img/example_rnafold_patch.png)
 
 `scripts/convert_output_to_qutrna2-seq_to_sprinzl.py` writes QutRNA2's
 `seq_to_sprinzl.tsv`, with the columns `sprinzl`, `seq_pos` and `id`:

@@ -41,6 +41,21 @@ def test_parse_marks_symbol_and_record_filter():
     assert marks[1][:3] == ("tRNA-Phe", "37", "X")
 
 
+def test_parse_marks_colour_after_the_symbol():
+    marks = plot.parse_marks(["34:tab:red", "Phe@37=X:#D55E00"])
+    assert marks[0] == ("", "34", None, "tab:red")
+    assert marks[1] == ("Phe", "37", "X", "#D55E00")
+
+
+def test_parse_marks_keeps_a_colon_in_the_record_filter():
+    assert plot.parse_marks(["NC_1.1:5-9@37"])[0][:3] == ("NC_1.1:5-9", "37", None)
+
+
+def test_parse_marks_unknown_colour_exits_with_a_message():
+    with pytest.raises(SystemExit, match="not a matplotlib colour"):
+        plot.parse_marks(["34:notacolour"])
+
+
 def test_model_name_rule_and_override():
     unknown = set()
     assert plot.model_name("Metazoa_F.cm", {}, unknown) == (
