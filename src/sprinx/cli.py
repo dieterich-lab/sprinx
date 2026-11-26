@@ -6,8 +6,8 @@ usage:   sprinx --help    (see also README.md)
 env:     pixi or conda environment, which provides cmalign, cmstat and cmfetch
 notes:   argument parsing and per-record orchestration only. common.py does
          the labeling, mito.py and cyto.py the per-scheme CM selection.
-         scripts/visualize_ss.py renders the TSV and is outside the package,
-         since R2DT needs a heavy Singularity image
+         scripts/plot_sprinx.py renders the TSV and is outside the package,
+         since it needs the r2r executable and matplotlib
 
 --scheme picks the pipeline. mito uses tiered canonical-CM selection with
 arm-loss diagnosis and armless-CM rerouting. euk/arch/bact use combined-CM
@@ -157,7 +157,7 @@ def main():
                              "bundled tRNAscan-SE per-isotype database for the given --scheme")
     parser.add_argument("--out", default="sprinzl_mapping.tsv",
                         help="output TSV path (default: sprinzl_mapping.tsv); includes a "
-                             "'structure' column so scripts/visualize_ss.py can render it "
+                             "'structure' column so scripts/plot_sprinx.py can render it "
                              "without re-running cmalign")
     parser.add_argument("-p", "--processes", type=int, default=4,
                         help="worker processes (default: 4)")

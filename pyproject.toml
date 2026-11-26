@@ -16,9 +16,9 @@ dependencies = [
 sprinx = "sprinx.cli:main"
 
 [project.optional-dependencies]
-# extra dependency for the standalone scripts/visualize_ss.py; not needed for
-# the core package (see its docstring for why visualization is kept separate).
-viz = ["cairosvg"]
+# extra dependency for the standalone scripts/plot_sprinx.py, which also needs
+# the r2r executable from bioconda; not needed for the core package.
+viz = ["matplotlib"]
 test = ["pytest"]
 dev = ["ruff"]
 
@@ -53,8 +53,16 @@ pytest = "*"
 [tool.pixi.feature.dev.dependencies]
 ruff = "*"
 
+# bioconda's r2r solves on linux-64 alone
+[tool.pixi.feature.viz]
+platforms = ["linux-64"]
+
 [tool.pixi.feature.viz.dependencies]
-cairosvg = "*"
+matplotlib = "*"
+r2r = "*"
+
+[tool.pixi.feature.viz.tasks]
+plot = "python scripts/plot_sprinx.py"
 
 [tool.pixi.environments]
 default = { features = ["test", "dev"] }
@@ -65,7 +73,7 @@ viz = { features = ["test", "dev", "viz"] }
 test = "SPRINX_CANONICAL_CM=$PIXI_PROJECT_ROOT/data/mito/TRNAinf-euk.cm SPRINX_ARMLESS_CM_DIR=$PIXI_PROJECT_ROOT/src/sprinx/data/mito_cm/armless pytest -q -ra"
 lint = "ruff check src scripts tests"
 # for conda users
-export-env = "pixi workspace export conda-environment --environment viz --name sprinx environment.yml"
+export-env = "pixi workspace export conda-environment --environment default --name sprinx environment.yml"
 
 [tool.ruff]
 line-length = 88

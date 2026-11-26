@@ -1,0 +1,64 @@
+"""test_plot_sprinx.py - unit tests of the helpers in scripts/plot_sprinx.py
+
+input:   small literals passed to the functions
+output:  pytest results
+usage:   pixi run -e viz test tests/test_plot_sprinx.py
+env:     matplotlib (the tests skip without it); r2r is not called
+"""
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("matplotlib")
+
+SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "plot_sprinx.py"
+spec = importlib.util.spec_from_file_location("plot_sprinx", SCRIPT)
+plot = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(plot)
+
+
+def test_pairs_nested_stems():
+    assert plot.pairs("((..))") == [(1, 4), (0, 5)]
+
+
+def test_pairs_ignores_an_unmatched_closing_bracket():
+    assert plot.pairs(")(") == []
+
+
+def test_crowding_counts_non_adjacent_close_points():
+    chain = [(0, 0), (1, 0), (2, 0), (3, 0), (0.1, 0.1)]
+    assert plot.crowding(chain) == 1  # points 0 and 4; point 1 is 0.9 away
+
+
+def test_crowding_is_zero_for_a_straight_chain():
+    assert plot.crowding([(i, 0) for i in range(6)]) == 0
+
+
+def test_parse_marks_symbol_and_record_filter():
+    marks = plot.parse_marks(["34", "tRNA-Phe@37=X"])
+    assert marks[0][:3] == ("", "34", None)
+    assert marks[1][:3] == ("tRNA-Phe", "37", "X")
+
+
+def test_model_name_rule_and_override():
+    unknown = set()
+    assert plot.model_name("Metazoa_F.cm", {}, unknown) == (
+        "Metazoan mitochondrial Phe model")
+    assert plot.model_name("Metazoa_F.cm", {"Metazoa_F": "mine"}, unknown) == "mine"
+    assert not unknown
+
+
+def test_model_name_unknown_is_returned_as_written_and_recorded():
+    unknown = set()
+    assert plot.model_name("odd.cm", {}, unknown) == "odd"
+    assert unknown == {"odd.cm"}
+
+
+def test_heading_marks_a_mitochondrial_record():
+    name, _ = plot.heading("x|Phe|GAA|Homo_sapiens", "Metazoa_F.cm")
+    assert name == "Phe-GAA (mito)"
+
+
+def test_layout_without_an_acceptor_stem_returns_none():
+    assert plot.layout("GGG", "...", ["loop"] * 3, ".") is None

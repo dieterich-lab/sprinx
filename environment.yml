@@ -6,14 +6,12 @@ channels:
 dependencies:
 - pytest *
 - ruff *
-- cairosvg *
 - python >=3.10
 - infernal 1.1.5.*
 - pip
 - pip:
   - pytest
   - ruff
-  - cairosvg
   - -e .
   - pandas
   - biopython

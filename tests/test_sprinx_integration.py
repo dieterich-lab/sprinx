@@ -132,7 +132,7 @@ def test_val_threading_failure_real_alignment(val_real_alignment):
 @need_mito_armless
 def test_process_one_record_populates_rnafold_only_ss_for_patched_sequences():
     """every RNAfold-patched record also carries a naive whole-sequence MFE
-    fold (rnafold_only_ss, for the visualize_ss.py _RNAfoldOnly comparison
+    fold (rnafold_only_ss, for the plot_sprinx.py --plot-rnafold-patch
     plot), distinct from cm_only_ss (the pre-patch CM structure). neither is
     ever used for the actual patch itself, only for visual comparison."""
     seqs = _load_mito_bundle_fa("canonical.fa")

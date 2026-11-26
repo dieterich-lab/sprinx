@@ -768,7 +768,7 @@ def process_mito_record(args):
                 "rerouted": routing["rerouted"],
                 "arm_loss_call": diagnosis.get("call"),
                 # dot-bracket symbol at this position; carries final_ss into the
-                # TSV so scripts/visualize_ss.py can rebuild structure per record
+                # TSV so scripts/plot_sprinx.py can rebuild structure per record
                 # without re-running cmalign (README documents the columns).
                 "structure": final_ss[i],
                 # pre-patch CM structure and naive whole-sequence RNAfold structure,

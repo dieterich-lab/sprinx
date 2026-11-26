@@ -39,6 +39,20 @@ All known limitations are listed in
 
 ## Quick start
 
+Sprinx has two steps. Annotation writes a TSV of Sprinzl labels. Plotting
+draws that TSV as cloverleaves. Pick pixi or conda once, then follow its
+column of the table for each step.
+
+| step | pixi | conda |
+|---|---|---|
+| annotate | `pixi run sprinx ...` | `sprinx ...` in the `sprinx` environment |
+| plot | `pixi run plot ...` | `python scripts/plot_sprinx.py ...` after `conda install -c bioconda r2r matplotlib` |
+
+Annotation is tested on Linux x86-64, and the pixi lock also solves for
+macOS. Plotting runs on Linux x86-64 only. See [Requirements](#requirements).
+
+### 1. Annotate
+
 With [pixi](https://pixi.sh):
 
 ```bash
@@ -56,14 +70,25 @@ conda activate sprinx
 sprinx --scheme mito --fasta data/mito/canonical.fa --out sprinzl_mapping.tsv
 ```
 
-Either way, Python, Infernal and Sprinx are installed together. To draw the
-structures, which needs R2DT:
+Python, Infernal and Sprinx are installed together.
+
+### 2. Plot
+
+With pixi, which installs R2R and matplotlib into a second environment on
+first use:
 
 ```bash
-pixi run -e viz python scripts/visualize_ss.py --tsv sprinzl_mapping.tsv --out cloverleaves.png
+pixi run plot sprinzl_mapping.tsv cloverleaves.png --mark 34 --mark 37
 ```
 
-With conda, leave out `pixi run -e viz`.
+With conda:
+
+```bash
+conda install -c bioconda r2r matplotlib
+python scripts/plot_sprinx.py sprinzl_mapping.tsv cloverleaves.png --mark 34 --mark 37
+```
+
+### With pip
 
 With pip alone, `cmalign` has to be on `PATH` already. QutRNA2 installs a
 pinned commit this way:
@@ -74,11 +99,16 @@ pip install git+https://github.com/dieterich-lab/sprinx.git@<commit>
 
 ## Requirements
 
-- [pixi](https://pixi.sh) or conda. The environment provides Python 3.10 or
-  newer, Infernal 1.1.5 (`cmalign`), ViennaRNA and forgi.
-- [R2DT](https://r2dt.bio), for `scripts/visualize_ss.py` only: `r2dt.py` on
-  `PATH`, or its container under docker, apptainer or singularity. Setup is
-  described at [docs.r2dt.bio](https://docs.r2dt.bio).
+| | annotate | plot |
+|---|---|---|
+| tools | [pixi](https://pixi.sh) or conda | the same, plus [R2R](https://bioconda.github.io/recipes/r2r/README.html) and matplotlib |
+| provides | Python 3.10 or newer, Infernal 1.1.5 (`cmalign`), ViennaRNA, forgi | `scripts/plot_sprinx.py` only |
+| Linux x86-64 | tested | tested with pixi |
+| macOS | the pixi lock solves for Intel and Apple silicon | not supported |
+
+R2R is a bioconda package. Bioconda has no R2R build for Apple silicon. On
+Intel macOS the build does not solve in pixi. The pixi `viz` environment is
+therefore limited to Linux x86-64.
 
 ## Input
 
@@ -195,28 +225,29 @@ logged at DEBUG level.
 
 ## Plots and QutRNA2 format
 
-`scripts/visualize_ss.py` draws one 2D structure per sequence with R2DT and
-joins them into one file. The output type is set by the extension of `--out`:
-`.svg`, `.png` or `.pdf`. R2DT writes SVG, and PNG and PDF are converted from
-it with `cairosvg`. The script is kept apart from the package. R2DT is needed
-for plots alone, and a consumer of the TSV, QutRNA2 among them, runs without
-it.
+`scripts/plot_sprinx.py` draws one cloverleaf per sequence, laid out by R2R,
+and joins them into one file. The output type is set by the extension of the
+second argument: `.svg`, `.png` or `.pdf`. The script is kept apart from the
+package. R2R is needed for plots alone, and a consumer of the TSV, QutRNA2
+among them, runs without it.
 
 ```bash
-python scripts/visualize_ss.py --tsv sprinzl_mapping.tsv --out cloverleaves.png --r2dt-image /path/to/r2dt.sif
+pixi run plot sprinzl_mapping.tsv cloverleaves.png --mark 34 --mark 37
 ```
 
-- `--r2dt-image` is an R2DT container: a path runs under apptainer or
-  singularity, an image name under docker. If it is omitted, `r2dt.py` on
-  `PATH` is used, or else docker with the `rnacentral/r2dt` image.
-- One runtime can be forced with `--r2dt-runtime`: `docker`, `apptainer`,
-  `singularity` or `native`.
-- The structure drawn is Sprinx's, with rerouting and patches included. R2DT
-  on its own may draw a different one from its templates.
-- For patched sequences, two more files are written. Each holds those
-  sequences alone: `_CMonly`, the structure before the patch, and
-  `_RNAfoldOnly`, the whole sequence folded by RNAfold. The effect of each
-  patch can then be compared side by side.
+- The structure drawn is Sprinx's, with rerouting and patches included.
+- Arms are drawn at fixed angles. R2R's default junction layout is used for a
+  record whose fixed layout overlaps bases or fails.
+- `--mark POS[=SYMBOL]` rings a Sprinzl position and can replace its letter.
+  `SYMBOL` is any character, for example a pasted Greek letter. A `RECORD@`
+  prefix limits a mark to records whose header contains `RECORD`. Repeat the
+  flag for several marks.
+- `--plot-rnafold-patch` draws only the sequences that RNAfold patched, each
+  three times: the final structure, the structure from the covariance model
+  alone (`cm_only_structure`), and the whole sequence folded by RNAfold
+  (`rnafold_only_structure`).
+- `--model-names names.tsv` names covariance models that the script has no
+  rule for. The file has two tab-separated columns, `model` and `name`.
 
 `scripts/convert_output_to_qutrna2-seq_to_sprinzl.py` writes QutRNA2's
 `seq_to_sprinzl.tsv`, with the columns `sprinzl`, `seq_pos` and `id`:

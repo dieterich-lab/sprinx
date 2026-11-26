@@ -12,7 +12,7 @@ src/sprinx/
     mito_cm/          canonical and armless CMs for --scheme mito
     cyto_cm/          per-isotype CM databases for --scheme euk/arch/bact
 scripts/
-  visualize_ss.py                               R2DT 2D structure plots
+  plot_sprinx.py                                R2R cloverleaf plots
   convert_output_to_qutrna2-seq_to_sprinzl.py   QutRNA2 seq_to_sprinzl.tsv
   generate_synthetic_cyto_seqs.py               rebuilds data/cyto/{euk,arch,bact}.fa from the bundled CMs
   fetch_gtrnadb_seqs.py                         fetches GtRNAdb sequences into data/cyto/*_gtrnadb.fa
@@ -38,8 +38,8 @@ tests/
 output/             example run artifacts (TSVs, PNGs), untracked
 ```
 
-`scripts/visualize_ss.py` is kept outside the installable package, since R2DT
-is run in a container.
+`scripts/plot_sprinx.py` is kept outside the installable package, since it
+needs R2R and matplotlib.
 
 ## Tests
 
