@@ -72,12 +72,14 @@ def model_name(cm, names, unknown):
 
 
 def heading(header, cm):
-    """(tRNA name, organism) of a record. A record is mitochondrial when its
-    model is not one of the cytosolic per-isotype models."""
+    """(tRNA name, organism) of a record. The name carries the gene numbers of
+    a GtRNAdb-style tRNA-AA-ANT-n-m header, so isodecoders stay apart. A record
+    is mitochondrial when its model is not a cytosolic per-isotype model."""
     aa, ac = header_to_aa(header), header_to_anticodon(header)
     m = re.match(r"(.+?)_(?:mt-)?tRNA-", header)
     taxon = header_to_taxon(header) or (m[1] if m else "")
-    name = f"{aa}-{ac}" if aa and ac else header.split()[0]
+    gene = re.search(r"tRNA-\w+-[ACGTU]{3}((?:-\d+)+)", header)
+    name = f"{aa}-{ac}{gene[1] if gene else ''}" if aa and ac else header.split()[0]
     mito = "" if re.match(r"(euk|arch|bact)-", cm) else " (mito)"
     return name + mito, " ".join(taxon.replace("_", " ").split()[:2])
 
@@ -292,7 +294,7 @@ def records(df):
     RNAfold changed. note is the text for the panel header."""
     out = []
     for sid, g in df.groupby("seq_id", sort=False):
-        g = g.sort_values("seq_index")
+        g = g.sort_values("seq_index", key=lambda s: s.astype(int))
         ss, cm_only = "".join(g.structure), "".join(g.cm_only_structure)
         arms = sorted({r[0] for r, a, b in zip(g.region, ss, cm_only)
                        if a != b and r[1:2] == "_"})
@@ -329,7 +331,9 @@ def read_model_names(path):
 def load(args):
     """Records to draw and the model-name overrides. Exits with a message when
     the TSV lacks Sprinx columns, or holds no patched record to compare."""
-    df = pd.read_csv(args.tsv, sep="\t", keep_default_na=False)
+    # strings throughout: a TSV with no insertion letter would otherwise load
+    # its Sprinzl labels as integers
+    df = pd.read_csv(args.tsv, sep="\t", keep_default_na=False, dtype=str)
     if missing := sorted(COLUMNS - set(df.columns)):
         sys.exit(f"{args.tsv} is not a Sprinx TSV, missing: {', '.join(missing)}. "
                  "Write one with `sprinx --out ...`.")

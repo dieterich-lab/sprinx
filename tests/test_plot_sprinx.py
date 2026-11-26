@@ -75,5 +75,34 @@ def test_heading_marks_a_mitochondrial_record():
     assert name == "Phe-GAA (mito)"
 
 
+def test_heading_keeps_the_gene_numbers_of_a_gtrnadb_header():
+    header = ("Homo_sapiens_tRNA-Cys-GCA-22-1 (tRNAscan-SE ID: chr7.trna11) "
+              "Cys (GCA) 70 bp mature sequence Sc: 64.9")
+    assert plot.heading(header, "euk-Cys") == (
+        "Cys-GCA-22-1", "Homo sapiens")
+
+
+def test_heading_keeps_the_gene_numbers_in_a_pipe_form_header():
+    header = "mt-tRNA-Cys-GCA-1-1|Cys|GCA|Schizosaccharomyces_pombe"
+    assert plot.heading(header, "Metazoa_C.cm")[0] == "Cys-GCA-1-1 (mito)"
+
+
+def test_load_keeps_numeric_labels_as_text_in_sequence_order(tmp_path):
+    """twelve bases, all labels numeric, listed out of order"""
+    columns = sorted(plot.COLUMNS)
+    lines = ["\t".join(columns)]
+    for index in (10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9):
+        row = dict.fromkeys(columns, "")
+        row.update(seq_id="r", seq_index=str(index), nucleotide="A",
+                   sprinzl_position=str(index + 1), structure=".")
+        lines.append("\t".join(row[c] for c in columns))
+    tsv = tmp_path / "labels.tsv"
+    tsv.write_text("\n".join(lines) + "\n")
+    args = type("Args", (), {"tsv": tsv, "model_names": None,
+                             "plot_rnafold_patch": False})()
+    recs, _ = plot.load(args)
+    assert recs[0]["lab"] == [str(n) for n in range(1, 13)]
+
+
 def test_layout_without_an_acceptor_stem_returns_none():
     assert plot.layout("GGG", "...", ["loop"] * 3, ".") is None
