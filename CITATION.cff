@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: If you use Sprinx, please cite it using these metadata.
 title: Sprinx
+version: 0.5.0
+date-released: 2026-11-26
 abstract: >-
   Assigns Sprinzl coordinates to cytosolic and mitochondrial tRNA sequences
   by aligning each to an appropriate covariance model and interpreting the
@@ -21,3 +23,70 @@ keywords:
   - Sprinzl numbering
   - covariance model
   - sequence annotation
+references:
+  - type: article
+    title: "Infernal 1.1: 100-fold faster RNA homology searches"
+    authors:
+      - family-names: Nawrocki
+        given-names: Eric P.
+      - family-names: Eddy
+        given-names: Sean R.
+    journal: Bioinformatics
+    volume: 29
+    issue: 22
+    start: 2933
+    end: 2935
+    year: 2013
+    doi: 10.1093/bioinformatics/btt509
+  - type: article
+    title: ViennaRNA Package 2.0
+    authors:
+      - family-names: Lorenz
+        given-names: Ronny
+      - name: et al.
+    journal: Algorithms for Molecular Biology
+    volume: 6
+    start: 26
+    year: 2011
+    doi: 10.1186/1748-7188-6-26
+  - type: article
+    title: Fast folding and comparison of RNA secondary structures
+    authors:
+      - family-names: Hofacker
+        given-names: Ivo L.
+      - name: et al.
+    journal: Monatshefte fuer Chemie
+    volume: 125
+    issue: 2
+    start: 167
+    end: 188
+    year: 1994
+    doi: 10.1007/BF00818163
+  - type: article
+    title: "3D based on 2D: Calculating helix angles and stacking patterns using forgi 2.0, an RNA Python library centered on secondary structure elements"
+    authors:
+      - family-names: Thiel
+        given-names: Bernhard C.
+      - family-names: Beckmann
+        given-names: Irene K.
+      - family-names: Kerpedjiev
+        given-names: Peter
+      - family-names: Hofacker
+        given-names: Ivo L.
+    journal: F1000Research
+    volume: 8
+    start: 287
+    year: 2019
+    doi: 10.12688/f1000research.18458.2
+  - type: article
+    title: "R2R - software to speed the depiction of aesthetic consensus RNA secondary structures"
+    authors:
+      - family-names: Weinberg
+        given-names: Zasha
+      - family-names: Breaker
+        given-names: Ronald R.
+    journal: BMC Bioinformatics
+    volume: 12
+    start: 3
+    year: 2011
+    doi: 10.1186/1471-2105-12-3

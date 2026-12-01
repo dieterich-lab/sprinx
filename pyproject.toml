@@ -49,6 +49,8 @@ sprinx = { path = ".", editable = true }
 
 [tool.pixi.feature.test.dependencies]
 pytest = "*"
+# plot helper tests need matplotlib alone; r2r stays in viz (linux-64 only)
+matplotlib = "*"
 
 [tool.pixi.feature.dev.dependencies]
 ruff = "*"

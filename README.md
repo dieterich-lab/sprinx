@@ -274,19 +274,31 @@ The output is written to `sprinzl_mapping.seq_to_sprinzl.tsv`.
 
 ## Sources
 
-Every bundled CM was taken from a published source. A result that depends on
-a CM should cite its source:
+Every bundled CM was taken from a published source. The `cm_used` column of
+the output names the CM of each sequence:
 
-| CMs | source |
+| `cm_used` | source |
 |---|---|
-| `TRNAinf-bact.cm`, `TRNAinf-euk.cm`, the per-isotype `TRNAinf-*-iso` databases | tRNAscan-SE 2.0. Chan et al. Nucleic Acids Res. 2021;49(16):9077-9096. [doi:10.1093/nar/gkab688](https://doi.org/10.1093/nar/gkab688) |
-| `mitofinder_models/Metazoa_*.cm` | MiTFi, as distributed with MitoFinder. Juhling et al. Nucleic Acids Res. 2012;40(7):2833-2845. [doi:10.1093/nar/gkr1131](https://doi.org/10.1093/nar/gkr1131) |
-| the armless CM library | Ozerova et al. Genome Biol Evol. 2024;16(11):evae232. [doi:10.1093/gbe/evae232](https://doi.org/10.1093/gbe/evae232) |
+| `TRNAinf-bact.cm`, `TRNAinf-euk.cm`, and `euk-Ala`, `arch-Gly`, `bact-fMet` and the other `{domain}-{isotype}` models of the per-isotype databases | tRNAscan-SE 2.0. Chan et al. Nucleic Acids Res. 2021;49(16):9077-9096. [doi:10.1093/nar/gkab688](https://doi.org/10.1093/nar/gkab688) |
+| `Metazoa_*.cm` | MiTFi, as distributed with MitoFinder. Juhling et al. Nucleic Acids Res. 2012;40(7):2833-2845. [doi:10.1093/nar/gkr1131](https://doi.org/10.1093/nar/gkr1131) |
+| `armless_trn*_wo_{d,t,d_and_t}.cm` | Ozerova et al. Genome Biol Evol. 2024;16(11):evae232. [doi:10.1093/gbe/evae232](https://doi.org/10.1093/gbe/evae232) |
 
 The test sequences in `data/mito/canonical.fa`, `D_armless.fa` and
 `T_armless.fa`, and the `mtdbD` identifiers in
 `data/mito/curation_metadata.tsv`, were taken from tRNAdb: Schmidt et al.
 Nucleic Acids Res. 2026. [doi:10.1093/nar/gkag1130](https://doi.org/10.1093/nar/gkag1130)
+
+Sprinx runs the following software:
+
+| software | used for | source |
+|---|---|---|
+| Infernal 1.1 | `cmalign` alignment to the CMs | Nawrocki and Eddy. Bioinformatics. 2013;29(22):2933-2935. [doi:10.1093/bioinformatics/btt509](https://doi.org/10.1093/bioinformatics/btt509) |
+| ViennaRNA Package 2.0 | structure conversion, free energies and MFE folds | Lorenz et al. Algorithms Mol Biol. 2011;6:26. [doi:10.1186/1748-7188-6-26](https://doi.org/10.1186/1748-7188-6-26)<br>Hofacker et al. Monatsh Chem. 1994;125(2):167-188. [doi:10.1007/BF00818163](https://doi.org/10.1007/BF00818163) |
+| forgi | stems and loops of a structure | Thiel et al. F1000Research. 2019;8:287. [doi:10.12688/f1000research.18458.2](https://doi.org/10.12688/f1000research.18458.2) |
+| R2R | base coordinates in `scripts/plot_sprinx.py` | Weinberg and Breaker. BMC Bioinformatics. 2011;12:3. [doi:10.1186/1471-2105-12-3](https://doi.org/10.1186/1471-2105-12-3) |
+
+ViennaRNA is developed by its authors at the Institute for Theoretical
+Chemistry of the University of Vienna.
 
 ## Further reading
 
