@@ -30,3 +30,9 @@ Sources:
 - Homo_sapiens: https://gtrnadb.ucsc.edu/genomes/eukaryota/Hsapi38/hg38-mature-tRNAs.fa
 - Mus_musculus: https://gtrnadb.ucsc.edu/genomes/eukaryota/Mmusc39/mm39-mature-tRNAs.fa
 - Schizosaccharomyces_pombe: https://gtrnadb.ucsc.edu/genomes/eukaryota/Schi_pomb_972h/schiPomb_972H-mature-tRNAs.fa
+
+## euk_introns.fa, arch_introns.fa
+Pre-tRNA genes, one per intron case, for the intron tests. Bases in lowercase
+are expected to get intron labels (37iA onward). Source page, intron
+coordinates and case per record: [introns.tsv](introns.tsv). Files:
+[euk_introns.fa](euk_introns.fa), [arch_introns.fa](arch_introns.fa).

@@ -1,0 +1,6 @@
+name	file	source	intron_start	intron_end	intron_len	intron_site	expected_labels	case
+Homo_sapiens_tRNA-Ile-TAT-2-2	euk_introns.fa	https://gtrnadb.ucsc.edu/genomes/eukaryota/Hsapi38/genes/tRNA-Ile-TAT-2-2.html	39	58	20	37/38	37iA onward	anticodon triplet repeated in the intron
+Mus_musculus_tRNA-Tyr-GTA-1-5	euk_introns.fa	https://gtrnadb.ucsc.edu/genomes/eukaryota/Mmusc10/genes/tRNA-Tyr-GTA-1-5.html	38	54	17	37/38	37iA onward	intron in the consensus of the euk-Tyr CM
+Schizosaccharomyces_pombe_tRNA-Met-CAT-1-2	euk_introns.fa	https://gtrnadb.ucsc.edu/genomes/eukaryota/Schi_pomb_972h/genes/tRNA-Met-CAT-1-2.html	39	45	7	37/38	37iA onward	7-nt intron
+Aeropyrum_pernix_tRNA-Asp-GTC-1-1	arch_introns.fa	https://gtrnadb.ucsc.edu/genomes/archaea/Aero_pern_K1/genes/tRNA-Asp-GTC-1-1.html	41	161	121	37/38	37iA onward	121-nt intron
+Pyrobaculum_aerophilum_tRNA-Val-GAC-1-1	arch_introns.fa	https://gtrnadb.ucsc.edu/genomes/archaea/Pyro_aero_IM2/genes/tRNA-Val-GAC-1-1.html	29	48	20	anticodon stem	insertions where the CM places them	intron in the anticodon stem

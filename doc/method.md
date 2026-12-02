@@ -5,6 +5,8 @@ commented at their own definitions.
 
 Terms used below:
 
+- **CM**: a covariance model, the profile HMM with secondary structure
+  that `cmalign` uses to align a sequence.
 - **tier**: one CM, or one directory of per-amino-acid CMs, given to
   `--canonical-cm`.
 - **stem-loop**: a hairpin of the CM's consensus structure, counted from 0 in
@@ -106,6 +108,21 @@ insertions, after Suzuki et al. 2020 and QutRNA2's
 reference table. Kuhle et al. 2023 number the same bases as a sixth T-stem
 pair.
 
+### Introns
+
+Sprinx checks the bases between consensus 37 and 38 of the CM's anticodon
+loop:
+
+- Five or more bases, and the anticodon found in the rest of the loop: the
+  bases are an intron. The anticodon is located in the rest of the loop, and
+  the intron bases are labelled 37iA, 37iB and onward, 5' to 3', with
+  `intron` in the `region` column of the output TSV.
+- Fewer than five bases, or the anticodon not in the rest of the loop: the bases
+  are labelled as insertions, 37A onward or on the position the CM places
+  them after.
+
+Test records are in [data/cyto/introns.tsv](../data/cyto/introns.tsv).
+
 ### D-loop numbering
 
 The D-loop is numbered from the conserved G18-G19: a GG that starts at the
@@ -144,7 +161,10 @@ mt-tRNA-Ala T-stem, and every cytosolic label stays the same.
 
 ## Limitations
 
-- Intron-containing tRNAs are untested, and Sprinx is likely to fail on them.
+- Potential introns outside 37-38 get insertion labels: letters on the
+  position before them in the CM alignment, as 33A onward for the
+  anticodon-stem intron of P. aerophilum Val-GAC-1-1
+  ([Introns](#introns)). Group I and II introns are not supported.
 - `mito` is tested on metazoan and S. pombe mitochondrial tRNAs. The default
   CM order, bacterial and then metazoan per amino acid, is a heuristic. Other
   clades need their own CMs (`--canonical-cm`, `--armless-cm-dir`).

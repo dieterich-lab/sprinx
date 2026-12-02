@@ -488,6 +488,40 @@ def test_process_cyto_record_real_isotype_numbered_headers(domain):
         assert result["rows"], header
 
 
+@need_cmalign_only
+@pytest.mark.parametrize("domain", ["euk", "arch"])
+def test_intron_between_37_and_38_gets_intron_labels(domain):
+    """Lowercase bases in data/cyto/{domain}_introns.fa carry 37iA onward
+    with region intron, and no other base does; the anticodon stays on
+    34-36. Cases per record: data/cyto/introns.tsv."""
+    with open(os.path.join(CYTO_DATA_DIR, f"{domain}_introns.fa"), encoding="utf-8") as fh:
+        records = fh.read().split()
+    cm_db_path = cyto.default_cm_db_path(domain)
+    for header, seq in zip(records[0::2], records[1::2]):
+        header = header[1:]
+        rows = cyto.process_cyto_record(
+            (header, seq.upper(), cm_db_path, cyto.index_isotype_cms(cm_db_path), False,
+             common.StructureCorrections()))["rows"]
+        intron = [i for i, b in enumerate(seq) if b.islower()]
+        assert [i for i, r in enumerate(rows) if r["region"] == "intron"] == intron, header
+        assert all(re.fullmatch(r"37i[A-Z]+", rows[i]["sprinzl_position"]) for i in intron), header
+        ac = "".join(r["nucleotide"] for r in rows if r["sprinzl_position"] in ("34", "35", "36"))
+        assert ac.replace("U", "T") == header.split("-")[2], header
+
+
+@need_cmalign_only
+def test_one_base_between_37_and_38_stays_an_insertion():
+    """Mouse Gly-ACC-1-1 holds one base between 37 and 38."""
+    seqs = _load_fasta_file(os.path.join(CYTO_DATA_DIR, "euk_gtrnadb.fa"))
+    header = next(h for h in seqs if "Mus_musculus_tRNA-Gly-ACC-1-1 " in h)
+    cm_db_path = cyto.default_cm_db_path("euk")
+    rows = cyto.process_cyto_record(
+        (header, seqs[header], cm_db_path, cyto.index_isotype_cms(cm_db_path), False,
+         common.StructureCorrections()))["rows"]
+    labels = [r["sprinzl_position"] for r in rows]
+    assert "37A" in labels and not any("i" in lab for lab in labels)
+
+
 CONSERVED_POSITIONS_PATH = os.path.join(os.path.dirname(__file__), "data", "conserved_positions.tsv")
 
 

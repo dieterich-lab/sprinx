@@ -71,11 +71,14 @@ for _p in range(73, 77):  SPRINZL_REGION[str(_p)] = "discriminator_CCA"
 def sprinzl_region(label):
     """Structural region for a Sprinzl label. "" when unlabeled.
 
+    An intron label (37iA) has the region "intron".
     A suffixed label has its anchor's region: 17A, 20A, 20B, 60A, e17A.
     A label listed in SPRINZL_REGION has the region listed there.
     """
     if not label:
         return ""
+    if "i" in label:
+        return "intron"
     if label in SPRINZL_REGION:
         return SPRINZL_REGION[label]
     # variable-arm labels are not purely numeric; the anchor keeps its 'e'
@@ -886,7 +889,8 @@ def _next_suffix(anchor, counts):
     base = anchor[:-1] if anchor[-1].isupper() else anchor
     n = max(counts.get(base, 0), ord(anchor[-1]) - 64 if base != anchor else 0)
     counts[base] = n + 1
-    letter = chr(ord("A") + n) if n < 26 else f"A{chr(ord('A') + n - 26)}"
+    # shortcut: two letters end at ZZ (702 inserts)
+    letter = (chr(64 + n // 26) if n >= 26 else "") + chr(65 + n % 26)
     return f"{base}{letter}"
 
 
@@ -1006,6 +1010,25 @@ def _assign_plain_zip(labels, cols, core_slots, aligned_seq, raw_to_final,
     return last
 
 
+# set value, between the 7-nt intron of S. pombe Met-CAT-1-2
+# (data/cyto/euk_introns.fa) and the 1 base mouse Gly-ACC-1-1 holds
+# between 37 and 38 (data/cyto/euk_gtrnadb.fa)
+MIN_INTRON_LEN = 5
+
+
+def _intron_cols(cols, aligned_seq, cm_ss_cons, anticodon):
+    """Return the occupied cols between consensus 37 and 38, read from the
+    CM's unslid SS_cons. Empty when they hold fewer than MIN_INTRON_LEN bases,
+    or when the anticodon is not in the rest of the loop."""
+    loop = [c for c in cols if cm_ss_cons[c] == "_"]
+    if len(loop) < 7:
+        return set()
+    intron = {c for c in cols if loop[5] < c < loop[-1] and _is_occupied(aligned_seq, c)}
+    rest = "".join(aligned_seq[c] for c in cols if c not in intron).upper().replace("T", "U")
+    ac = (anticodon or "").upper().replace("T", "U")
+    return intron if len(intron) >= MIN_INTRON_LEN and ac and ac in rest else set()
+
+
 def _assign_anticodon_loop_block(labels, cols, ss_cons, aligned_seq, raw_to_final,
                                   anticodon, suffix_counts, anchor=None):
     """Locate the anticodon among the loop's occupied columns (centered-match,
@@ -1034,7 +1057,7 @@ def _assign_anticodon_loop_block(labels, cols, ss_cons, aligned_seq, raw_to_fina
         if i < 3:
             labels[raw_to_final[c]] = str(34 + i)
             last = str(34 + i)
-    # 38 anchors to the loop's 3' edge; an intron after 37 is an insertion
+    # 38 anchors to the loop's 3' edge
     occupied_cols_after_anticodon = [col for col in after
                                      if _is_occupied(aligned_seq, col)]
     for i, col in enumerate(occupied_cols_after_anticodon):
@@ -1282,9 +1305,14 @@ def sprinzl_map_from_alignment(alignment, anticodon, missing_arm=None,
                                            D_LOOP_INSERTION_ORDER)
         exact_fit = core_slots is not None and n_bases == len(core_slots)
         if mode == "anticodon":
-            anchor = _assign_anticodon_loop_block(labels, cols, ss_cons, aligned_seq,
+            # the block sees the mature loop; intron bases are labelled after it
+            intron = _intron_cols(cols, aligned_seq, alignment["ss_cons"], anticodon)
+            mature = "".join("-" if c in intron else b for c, b in enumerate(aligned_seq))
+            anchor = _assign_anticodon_loop_block(labels, cols, ss_cons, mature,
                                                    raw_to_final, anticodon, suffix_counts,
                                                    anchor=anchor)
+            labels.update({raw_to_final[c]: _next_suffix("37i", suffix_counts)
+                           for c in sorted(intron)})
         elif mode == "zip" or exact_fit:
             anchor = _assign_plain_zip(labels, cols, core_slots, aligned_seq, raw_to_final,
                                         suffix_counts, anchor=anchor)

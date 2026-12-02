@@ -574,6 +574,29 @@ def test_overflow_letters_continue_after_the_anchor_letter():
     assert common._next_suffix("20A", {}) == "20B"
 
 
+def test_overflow_letters_past_z_and_intron_region():
+    """The 121-nt intron of A. pernix Asp-GTC-1-1 (data/cyto/arch_introns.fa)
+    needs letters past AZ."""
+    counts = {}
+    letters = [common._next_suffix("37i", counts) for _ in range(54)]
+    assert letters[25:28] == ["37iZ", "37iAA", "37iAB"]
+    assert letters[51:54] == ["37iAZ", "37iBA", "37iBB"]
+    assert common.sprinzl_region("37iBA") == "intron"
+    assert common.sprinzl_region("37A") == common.sprinzl_region("37")
+
+
+def test_intron_cols_from_the_cm_loop():
+    """Columns between consensus 37 and 38 are the intron when they hold 5 or
+    more bases and the anticodon lies outside them."""
+    ss = "<<______.....__>>"
+    seq = "GGCUGAAaaaaaAAACC"
+    cols = list(range(2, 15))
+    assert common._intron_cols(cols, seq, ss, "UGA") == set(range(8, 14))
+    assert common._intron_cols(cols, seq, ss, "CCC") == set()
+    assert common._intron_cols(cols, seq[:9] + "-----" + seq[14:], ss, "UGA") == set()
+    assert common._intron_cols(cols, seq, "<<___........__>>", "UGA") == set()
+
+
 def test_t_loop_slots_follow_the_suzuki_convention():
     """Pins the numbering convention. The convention is a choice.
 
