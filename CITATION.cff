@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: If you use Sprinx, please cite it using these metadata.
 title: Sprinx
-version: 0.5.0
-date-released: 2026-11-26
+version: 0.6.0
+date-released: 2026-12-02
 abstract: >-
   Assigns Sprinzl coordinates to cytosolic and mitochondrial tRNA sequences
   by aligning each to an appropriate covariance model and interpreting the
