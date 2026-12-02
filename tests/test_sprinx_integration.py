@@ -491,9 +491,9 @@ def test_process_cyto_record_real_isotype_numbered_headers(domain):
 @need_cmalign_only
 @pytest.mark.parametrize("domain", ["euk", "arch"])
 def test_intron_between_37_and_38_gets_intron_labels(domain):
-    """Lowercase bases in data/cyto/{domain}_introns.fa carry 37iA onward
-    with region intron, and no other base does; the anticodon stays on
-    34-36. Cases per record: data/cyto/introns.tsv."""
+    """Exactly the lowercase bases in data/cyto/{domain}_introns.fa carry
+    37iA onward with region intron; the anticodon stays on 34-36. Cases
+    per record: data/cyto/introns.tsv."""
     with open(os.path.join(CYTO_DATA_DIR, f"{domain}_introns.fa"), encoding="utf-8") as fh:
         records = fh.read().split()
     cm_db_path = cyto.default_cm_db_path(domain)

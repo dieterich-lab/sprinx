@@ -9,7 +9,7 @@ notes:   --mark POS[=SYMBOL][:COLOUR] outlines a base, can replace its letter
          containing RECORD. --plot-rnafold-patch draws each patched record
          three times. --model-names TSV (columns model, name) names models
          without a display-name rule. The organism is the taxon field of an
-         id|aa|anticodon|taxon header
+         id|aa|anticodon|taxon header. --fold-intron is experimental (see -h)
 """
 import argparse
 import math
@@ -25,6 +25,7 @@ from pathlib import Path
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import pandas as pd
+import RNA
 from Bio.Data.IUPACData import protein_letters_1to3 as AA
 from matplotlib.colors import is_color_like
 
@@ -387,6 +388,22 @@ def records(df):
     return out
 
 
+def fold_intron(rec):
+    """rec with its anticodon arm, 27 to 43, refolded by RNAfold with the
+    stem and the pair of 32 with intron position -3 held. Returns rec as
+    given when fewer than 3 bases are intron."""
+    intron = [i for i, r in enumerate(rec["reg"]) if r == "intron"]
+    if len(intron) < 3:
+        return rec
+    a, b = rec["lab"].index("27"), rec["lab"].index("43") + 1
+    con = [c if c in "()" else "." for c in rec["ss"][a:b]]
+    con[rec["lab"].index("32") - a], con[intron[-3] - a] = "(", ")"
+    fc = RNA.fold_compound(rec["seq"][a:b])
+    fc.hc_add_from_db("".join(con), RNA.CONSTRAINT_DB_DEFAULT | RNA.CONSTRAINT_DB_ENFORCE_BP)
+    ss = rec["ss"][:a] + fc.mfe()[0] + rec["ss"][b:]
+    return {**rec, "ss": ss, "note": "Intron arm folded by RNAfold (experimental)"}
+
+
 def patch_views(rec):
     """The three structures of an RNAfold-patched record: final, model alone,
     RNAfold alone."""
@@ -509,6 +526,10 @@ def main():
     ap.add_argument("--plot-rnafold-patch", action="store_true",
                     help="plot only RNAfold-patched records: final, model "
                     "alone, RNAfold alone")
+    ap.add_argument("--fold-intron", action="store_true",
+                    help="experimental: draw the anticodon arm of intron records "
+                    "as folded by RNAfold, with the anticodon stem and the A-I "
+                    "pair (32 with intron -3, doi:10.1016/j.jbc.2023.105138) held")
     ap.add_argument("--model-names", metavar="TSV",
                     help="tab-separated model and display name")
     ap.add_argument("--ncols", type=int, default=4)
@@ -517,6 +538,8 @@ def main():
         sys.exit("r2r not found. Install it with `pixi install -e viz` or "
                  "`conda install -c bioconda r2r`.")
     recs, names = load(args)
+    if args.fold_intron:
+        recs = [fold_intron(r) for r in recs]
     with tempfile.TemporaryDirectory() as work:
         coords = [layout(r["seq"], r["ss"], r["reg"], work) for r in recs]
     failed = [r["id"] for r, c in zip(recs, coords) if c is None]

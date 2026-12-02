@@ -123,6 +123,10 @@ loop:
 
 Test records are in [data/cyto/introns.tsv](../data/cyto/introns.tsv).
 
+The intron is unpaired in `structure`. `scripts/plot_sprinx.py --fold-intron`
+(experimental) draws the anticodon arm folded by RNAfold with the stem and the
+A-I pair, 32 with intron -3 ([doi:10.1016/j.jbc.2023.105138](https://doi.org/10.1016/j.jbc.2023.105138)), held.
+
 ### D-loop numbering
 
 The D-loop is numbered from the conserved G18-G19: a GG that starts at the

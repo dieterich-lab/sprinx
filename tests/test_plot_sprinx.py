@@ -18,6 +18,16 @@ plot = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(plot)
 
 
+def test_fold_intron_pairs_32_with_intron_minus_3():
+    """Anticodon arm of S. pombe Met-CAT-1-2 (data/cyto/euk_introns.fa)."""
+    labs = [str(i) for i in range(27, 38)] + [f"37i{c}" for c in "ABCDEFG"] + \
+        [str(i) for i in range(38, 44)]
+    rec = {"seq": "UCCCUCUCAUAUAAUGACAGGGGA", "ss": "(((((..............)))))",
+           "lab": labs, "reg": ["intron" if "i" in lab else "" for lab in labs]}
+    assert (5, 15) in plot.pairs(plot.fold_intron(rec)["ss"])
+    assert plot.fold_intron({**rec, "reg": [""] * 24})["ss"] == rec["ss"]
+
+
 def test_pairs_nested_stems():
     assert plot.pairs("((..))") == [(1, 4), (0, 5)]
 
